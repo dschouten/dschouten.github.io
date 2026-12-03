@@ -35,7 +35,37 @@ description: Proton Drive Client is an unofficial GNOME app for Proton Drive on 
   </div>
 </section>
 
-<section class="band alt" style="margin-top:4rem">
+<section class="band" id="why" style="margin-top:1.5rem">
+  <div class="wrap why">
+    <div class="reveal">
+      <span class="eyebrow">Why it exists</span>
+      <h2>Because “Save as…” got old.</h2>
+      <div class="story">
+        <p>I wanted this because there's no official Proton Drive app for Linux. Whenever I needed a file locally, I had to open the browser or web app, navigate to the right folder, right-click, choose “Save as…”, wait for the download, then go and find it in my Downloads folder.</p>
+        <p>That got <strong>super annoying</strong>, and it meant I was slowly building up an unstructured copy of my Proton Drive inside <code>~/Downloads</code>.</p>
+      </div>
+      <p class="note">Proton's CLI is fairly limited, so this client doesn't offer everything you'd find in the Google Drive or OneDrive clients, for example. What it does, it does natively.</p>
+    </div>
+    <div class="versus reveal">
+      <div class="panel before">
+        <h4>Before</h4>
+        <ol class="flowline">
+          <li>Open web app</li><li class="sep">→</li><li>Find folder</li><li class="sep">→</li><li>Right-click</li><li class="sep">→</li><li>Save as…</li><li class="sep">→</li><li>Wait</li><li class="sep">→</li><li>Dig through Downloads</li>
+        </ol>
+        <p class="outcome">{% include icon.html name="alert" %}<span>Stray copies pile up in <code>~/Downloads</code>, out of date the moment they land.</span></p>
+      </div>
+      <div class="panel after">
+        <h4>With Proton Drive Client</h4>
+        <ol class="flowline">
+          <li>Double-click</li><li class="sep">→</li><li>It opens in your app</li><li class="sep">→</li><li>Save goes back to Drive</li>
+        </ol>
+        <p class="outcome">{% include icon.html name="check" %}<span>Or open mirrored folders from <code>~/ProtonDrive</code> in any app's Open dialog. One copy, in one place.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
   <div class="wrap">
     <div class="disclaimer reveal" style="margin-bottom:3rem">
       {% include icon.html name="info" %}
@@ -67,7 +97,7 @@ description: Proton Drive Client is an unofficial GNOME app for Proton Drive on 
         <ul class="checks">
           <li><strong>Drop to upload</strong>: drop files onto the window or straight onto a folder.</li>
           <li><strong>Drag to move</strong>: drag items onto a folder inside the app.</li>
-          <li><strong>Nothing gets overwritten</strong>: if a file changed on Drive while you were editing it, your version is saved next to it as a “conflicted copy”.</li>
+          <li><strong>Nothing gets overwritten</strong>: if a file changed on Drive while you were editing it, or another device saves moments after you, your version is kept as a “conflicted copy” and you're told.</li>
         </ul>
       </div>
       <div class="window"><img src="{{ '/assets/img/protondrive-client/list-upload.webp' | relative_url }}" alt="List view of a Documents folder with a message saying an upload finished" width="1000" height="660" loading="lazy"></div>

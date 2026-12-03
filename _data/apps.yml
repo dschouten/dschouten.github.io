@@ -3,6 +3,7 @@ pdc:
   name: Proton Drive Client
   short: Proton Drive Client
   slug: protondrive-client
+  accent: "#6d4aff"
   icon: /assets/img/protondrive-client/icon.svg
   tagline: An unofficial GNOME client for Proton Drive.
   available: true
@@ -19,6 +20,7 @@ guardian:
   name: Guardian
   short: Guardian
   slug: guardian
+  accent: "#0a7ea4"
   icon: /assets/img/guardian/icon.svg
   tagline: Screen time, app control and internet filtering for a shared family desktop.
   available: false
