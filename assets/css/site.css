@@ -257,10 +257,9 @@ kbd {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
-.home-hero.light { padding: clamp(3.5rem, 9vw, 6.5rem) 0 2.5rem; }
-.home-hero.light h1 { font-size: clamp(2.4rem, 5vw, 3.4rem); margin-bottom: 0.3em; }
 
 .home-section { padding: 1rem 0 5rem; }
+.home-section.first { padding-top: clamp(2.5rem, 7vw, 4.5rem); min-height: 55vh; }
 .home-section > h2 {
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--text-3); margin: 0 0 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--line);
