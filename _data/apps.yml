@@ -1,0 +1,26 @@
+# One entry per app. scripts/publish-deb.sh updates the release fields.
+pdc:
+  name: Proton Drive Client
+  short: Proton Drive Client
+  slug: protondrive-client
+  icon: /assets/img/protondrive-client/icon.svg
+  tagline: An unofficial GNOME client for Proton Drive.
+  available: true
+  version: 0.1.1
+  tag: protondrive-client-v0.1.1
+  file: protondrive-client_0.1.1_amd64.deb
+  size: 36.1 MB
+  installed_size: 92.6 MB
+  sha256: a9b819c1cab08f55bc72a75af4edeb3ac2302f6e0c4726df8001ce7835b8504e
+  arch: amd64 (x86-64)
+  requires: Ubuntu 24.04 or later, GNOME (GTK 4, libadwaita 1.6+)
+  license: MIT
+guardian:
+  name: Guardian
+  short: Guardian
+  slug: guardian
+  icon: /assets/img/guardian/icon.svg
+  tagline: Screen time, app control and internet filtering for a shared family desktop.
+  available: false
+  version: 0.1.7
+  requires: Ubuntu 26.04 desktop (GNOME)

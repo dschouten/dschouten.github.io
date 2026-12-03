@@ -1,0 +1,183 @@
+---
+layout: doc
+app: pdc
+section: manual
+permalink: /protondrive-client/manual/
+title: Manual
+heading: Using Proton Drive Client
+intro: Installing it, signing in, getting around, the read-only mirror, privacy and troubleshooting.
+toc:
+  - { id: install, t: Install }
+  - { id: first-run, t: First run }
+  - { id: browsing, t: Getting around }
+  - { id: shortcuts, t: Keyboard shortcuts, sub: true }
+  - { id: files, t: Working with files }
+  - { id: editing, t: Opening and editing, sub: true }
+  - { id: transfers, t: Transfers, sub: true }
+  - { id: mirror, t: The mirror }
+  - { id: preferences, t: Preferences }
+  - { id: privacy, t: Privacy }
+  - { id: troubleshooting, t: Troubleshooting }
+  - { id: uninstall, t: Upgrading and removing }
+---
+{%- assign app = site.data.apps.pdc -%}
+<section>
+  <h2 id="install">Install <a class="anchor" href="#install">#</a></h2>
+  <p>You need <strong>Ubuntu 24.04 or later</strong> on an x86-64 computer, with GNOME (GTK 4 and libadwaita 1.6 or newer). Download <a href="{{ '/protondrive-client/' | relative_url }}#download"><code>{{ app.file }}</code></a> and install it with apt, which also installs anything else it needs:</p>
+  <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ app.file }}</pre></div>
+  <p>The package includes Proton's official <code>proton-drive</code> command-line tool at <code>/usr/lib/protondrive-client/</code>, so there's nothing else to install or configure.</p>
+  <div class="callout">
+    {% include icon.html name="users" %}
+    <div><p>Everyone who uses the computer signs in with their <strong>own</strong> Proton account. Everything runs as that user, and nothing runs as root. Each user's settings, cache and mirror are kept in their own home folder.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="first-run">First run <a class="anchor" href="#first-run">#</a></h2>
+  <ol class="steps">
+    <li><strong>Open the app.</strong> Start <em>Proton Drive Client</em> from the app grid.</li>
+    <li><strong>Sign in in your browser.</strong> The welcome dialog opens Proton's sign-in page in your web browser. Sign in there, with two-factor authentication if you use it. The app never sees your password. The session is kept in your GNOME keyring.</li>
+    <li><strong>Optionally pick folders to mirror.</strong> You can choose folders to keep as read-only copies on your computer now, or later in Preferences. See <a href="#mirror">The mirror</a>.</li>
+  </ol>
+  <p>After that, the window opens on <strong>My files</strong>. The background service (<code>protondrive-syncd</code>) starts by itself when it's needed and keeps running after you close the window, so transfers, saves and the mirror carry on.</p>
+</section>
+
+<section>
+  <h2 id="browsing">Getting around <a class="anchor" href="#browsing">#</a></h2>
+  <p>The window works like GNOME Files. The sidebar has <strong>My files</strong>, <strong>Shared with me</strong> and <strong>Trash</strong>. The header bar has back and forward buttons, the path bar, search, the list/grid switch and the main menu.</p>
+  <figure>
+    <div class="window theme-img">
+      <img class="light-only" src="{{ '/assets/img/protondrive-client/browse-light.webp' | relative_url }}" alt="Main window in grid view" width="1000" height="660" loading="lazy">
+      <img class="dark-only" src="{{ '/assets/img/protondrive-client/browse-dark.webp' | relative_url }}" alt="Main window in grid view, dark mode" width="1000" height="660" loading="lazy">
+    </div>
+    <figcaption>Grid view of My files. The app follows your system's light or dark style.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Folders you've opened before</strong> show up straight away from the local cache. A small spinner in the path bar means the app is checking Drive for changes.</li>
+    <li><strong>Search</strong> filters the current folder as you type. Just start typing, or press <kbd>Ctrl</kbd> <kbd>F</kbd>.</li>
+    <li><strong>Type a location</strong> with <kbd>Ctrl</kbd> <kbd>L</kbd>, for example <code>Documents/Taxes</code>.</li>
+    <li><strong>Offline?</strong> Folders you've visited stay browsable, and the app reconnects by itself (it tries every 30 seconds).</li>
+  </ul>
+
+  <h3 id="shortcuts">Keyboard shortcuts</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td>Open a folder or file</td><td>Double-click, or <kbd>Enter</kbd></td></tr>
+      <tr><td>Back / forward / up</td><td><kbd>Alt</kbd> <kbd>←</kbd> &nbsp;/&nbsp; <kbd>Alt</kbd> <kbd>→</kbd> &nbsp;/&nbsp; <kbd>Alt</kbd> <kbd>↑</kbd></td></tr>
+      <tr><td>Type a location</td><td><kbd>Ctrl</kbd> <kbd>L</kbd></td></tr>
+      <tr><td>Search the current folder</td><td>Start typing, or <kbd>Ctrl</kbd> <kbd>F</kbd></td></tr>
+      <tr><td>List / grid view</td><td><kbd>Ctrl</kbd> <kbd>1</kbd> &nbsp;/&nbsp; <kbd>Ctrl</kbd> <kbd>2</kbd></td></tr>
+      <tr><td>New folder</td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd></td></tr>
+      <tr><td>Rename</td><td><kbd>F2</kbd></td></tr>
+      <tr><td>Move to Trash / delete permanently</td><td><kbd>Delete</kbd> &nbsp;/&nbsp; <kbd>Shift</kbd> <kbd>Delete</kbd></td></tr>
+      <tr><td>Properties</td><td><kbd>Alt</kbd> <kbd>Enter</kbd></td></tr>
+      <tr><td>Refresh</td><td><kbd>F5</kbd></td></tr>
+      <tr><td>Preferences</td><td><kbd>Ctrl</kbd> <kbd>,</kbd></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="files">Working with files <a class="anchor" href="#files">#</a></h2>
+  <p>Right-click (or long-press) an item for its menu. The wording and order match GNOME Files.</p>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="upload" %}Upload</h4><p>Drop files or folders onto the window, or onto a folder in it. Or use <em>Upload Files…</em> / <em>Upload Folder…</em> in the menu.</p></div>
+    <div class="mini"><h4>{% include icon.html name="download" %}Download</h4><p><em>Download To…</em> saves a copy wherever you choose. You can drag mirrored items straight out to Files.</p></div>
+    <div class="mini"><h4>{% include icon.html name="folder" %}Move</h4><p>Drag items onto a folder, or use <em>Move To…</em> to pick a Drive folder.</p></div>
+    <div class="mini"><h4>{% include icon.html name="alert" %}Trash</h4><p><kbd>Delete</kbd> moves items to Trash, with Undo. In Trash you can restore items, delete them permanently, or empty Trash (both ask first).</p></div>
+  </div>
+  <div class="callout">
+    {% include icon.html name="info" %}
+    <div><p><strong>Dragging out</strong> to Files or another app works for items that are in the mirror. For anything else, use <em>Download To…</em>. On Wayland, GTK needs the file to already be on your disk when the drag starts.</p></div>
+  </div>
+
+  <h3 id="editing">Opening and editing</h3>
+  <p>Double-click a file to open it in its usual app. The app downloads a private copy for editing, opens it, and watches for saves. A few seconds after you last save, the change is uploaded to Drive as a <strong>new revision</strong>, so earlier versions stay in Drive's version history.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 860 150" role="img" aria-label="Double-click, download a private copy, edit in your app, save, upload a new revision; if Drive changed meanwhile, save as a conflicted copy.">
+      <defs><marker id="e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+      <rect x="10" y="30" width="150" height="60" rx="12" class="box-accent"/><text x="85" y="58" text-anchor="middle" class="t">Double-click</text><text x="85" y="76" text-anchor="middle" class="t-xs">in the app</text>
+      <rect x="185" y="30" width="150" height="60" rx="12" class="box"/><text x="260" y="58" text-anchor="middle" class="t">Private copy</text><text x="260" y="76" text-anchor="middle" class="t-xs">~/.cache/…/edit</text>
+      <rect x="360" y="30" width="150" height="60" rx="12" class="box"/><text x="435" y="58" text-anchor="middle" class="t">Edit &amp; save</text><text x="435" y="76" text-anchor="middle" class="t-xs">in your usual app</text>
+      <rect x="535" y="30" width="150" height="60" rx="12" class="box"/><text x="610" y="58" text-anchor="middle" class="t">Upload</text><text x="610" y="76" text-anchor="middle" class="t-xs">a few seconds later</text>
+      <rect x="710" y="10" width="140" height="48" rx="12" class="box-solid"/><text x="780" y="39" text-anchor="middle" class="t-inv">New revision</text>
+      <rect x="710" y="74" width="140" height="62" rx="12" class="box-ext"/><text x="780" y="100" text-anchor="middle" class="t">Conflicted copy</text><text x="780" y="118" text-anchor="middle" class="t-xs">if Drive changed</text>
+      <path d="M162 60H181" class="ln" marker-end="url(#e-a)"/><path d="M337 60H356" class="ln" marker-end="url(#e-a)"/><path d="M512 60H531" class="ln" marker-end="url(#e-a)"/>
+      <path d="M687 52L706 38" class="ln" marker-end="url(#e-a)"/><path d="M687 70L706 92" class="ln-dash" marker-end="url(#e-a)"/>
+    </svg>
+  </div>
+  <p>If the file was changed on Drive while you were editing (on the web, on your phone, or by someone you share it with), your save is uploaded next to it as <code>name (conflicted copy &lt;date&gt;)</code> and you get a notification. Nothing is overwritten.</p>
+
+  <h3 id="transfers">Transfers</h3>
+  <p>While anything is uploading or downloading, a small <strong>progress ring</strong> appears next to the search button. Click it for one line per transfer, each with a progress bar and a cancel button. If something fails, the ring turns into a warning icon and the popover offers <em>Retry</em>. When a transfer finishes, a short message appears at the bottom of the window. If the window is closed by then, you get a desktop notification instead.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/protondrive-client/list-upload.webp' | relative_url }}" alt="List view after an upload finished" width="1000" height="660" loading="lazy"></div>
+    <figcaption>List view, just after an upload finished.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 id="mirror">The mirror <a class="anchor" href="#mirror">#</a></h2>
+  <p>The mirror keeps <strong>read-only copies</strong> of the Drive folders you choose in <code>~/ProtonDrive</code>. You can change the location. The folder is added to the Files sidebar, so other apps' Open dialogs can reach your Drive files like any local files.</p>
+  <ul>
+    <li><strong>Read-only:</strong> to change a file, open it from Proton Drive Client. If a mirror file is changed anyway, the next check puts it back and a notification tells you how to edit it properly.</li>
+    <li><strong>Your own changes</strong> reach the mirror within seconds.</li>
+    <li><strong>Changes made elsewhere</strong> (web, phone, other computers) are picked up in two kinds of check:</li>
+  </ul>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Check</th><th>Default</th><th>Finds</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Quick check</strong></td><td>every 5 minutes</td><td>new, deleted and resized files</td></tr>
+      <tr><td><strong>Full check</strong></td><td>every 2 hours, at start-up, and on <em>Sync Now</em></td><td>everything, including renames, moves and same-size edits</td></tr>
+    </tbody>
+  </table></div>
+  <p>A full check takes about a second per mirrored folder. Preferences shows an estimate for the folders you've chosen. Mirroring very large trees makes checks slower, so pick the folders you actually need in other apps.</p>
+  <p>Stopping mirroring a folder deletes <strong>only the local copy</strong>. Nothing on Drive changes.</p>
+</section>
+
+<section>
+  <h2 id="preferences">Preferences <a class="anchor" href="#preferences">#</a></h2>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/protondrive-client/prefs-mirror.webp' | relative_url }}" alt="The Mirror page of Preferences" width="1000" height="660" loading="lazy"></div>
+  </figure>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Page</th><th>Settings</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Mirror</strong></td><td>Mirror location, mirrored folders (with an estimated check time), quick and full check intervals, <em>Sync Now</em></td></tr>
+      <tr><td><strong>General</strong></td><td>Number of parallel transfers, an optional purple tint for the header bar</td></tr>
+      <tr><td><strong>Account</strong></td><td>Account status</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="privacy">Privacy <a class="anchor" href="#privacy">#</a></h2>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="lock" %}No password in the app</h4><p>You sign in through your browser, and Proton's CLI keeps the session in your GNOME keyring.</p></div>
+    <div class="mini"><h4>{% include icon.html name="alert" %}Decrypted on disk</h4><p>The mirror and the copies of files you open are decrypted files on your disk. Use full-disk or home-folder encryption if that matters to you.</p></div>
+    <div class="mini"><h4>{% include icon.html name="eye-off" %}Quiet logs</h4><p>Logs (<code>journalctl --user -u protondrive-syncd</code>) never contain file contents, tokens or email addresses.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="troubleshooting">Troubleshooting <a class="anchor" href="#troubleshooting">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>“Sign In to Proton Drive” keeps appearing</td><td>Main menu → <strong>Sign In Again…</strong>, then finish signing in in the browser.</td></tr>
+      <tr><td>“You're offline”</td><td>The app tries again every 30 seconds. Folders you've visited stay browsable.</td></tr>
+      <tr><td>Something looks stuck or out of date</td><td>Press <kbd>F5</kbd>, or restart the background service: <code>systemctl --user restart protondrive-syncd</code></td></tr>
+      <tr><td>You need details</td><td><code>journalctl --user -u protondrive-syncd -f</code>. Set <code>PDC_LOG_LEVEL=DEBUG</code> for more.</td></tr>
+      <tr><td>You want to start completely fresh</td><td>Quit the app, run <code>systemctl --user stop protondrive-syncd</code>, then delete <code>~/.cache/protondrive-client</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Where things are kept: settings in <code>~/.config/protondrive-client</code>, cache and editing copies in <code>~/.cache/protondrive-client</code>, mirror state in <code>~/.local/share/protondrive-client</code>, and the mirror in <code>~/ProtonDrive</code>.</p>
+</section>
+
+<section>
+  <h2 id="uninstall">Upgrading and removing <a class="anchor" href="#uninstall">#</a></h2>
+  <p>To upgrade, install the newer <code>.deb</code> the same way. To remove the app:</p>
+  <div class="code"><pre><span class="prompt">$ </span>sudo apt remove protondrive-client</pre></div>
+  <p>Removing the package leaves your settings and the mirror folder in place. Delete the folders listed above if you want them gone too.</p>
+</section>

@@ -1,0 +1,191 @@
+---
+layout: doc
+app: guardian
+section: manual
+permalink: /guardian/manual/
+title: Manual
+heading: Setting up and using Guardian
+intro: Requirements, installing and enrolling the desktop, phone access, everyday use, email, and what to do when something isn't right.
+toc:
+  - { id: requirements, t: Requirements }
+  - { id: install, t: Install }
+  - { id: accounts, t: Choose the accounts }
+  - { id: phone, t: Phone access with Tailscale }
+  - { id: tailscale-notes, t: Keeping it locked down, sub: true }
+  - { id: daily, t: Day to day }
+  - { id: kids, t: What kids see, sub: true }
+  - { id: settings, t: Settings per child }
+  - { id: email, t: Email }
+  - { id: deployments, t: Where to run the server }
+  - { id: testing, t: Testing safely }
+  - { id: troubleshooting, t: Troubleshooting }
+  - { id: upgrade, t: Upgrading and removing }
+---
+<div class="callout warn">
+  {% include icon.html name="alert" %}
+  <div><p><strong>Guardian isn't published yet.</strong> This manual describes version {{ site.data.apps.guardian.version }} as it is now, so you can see what setting it up involves. Phone access setup is being simplified before the first public release.</p></div>
+</div>
+
+<section>
+  <h2 id="requirements">Requirements <a class="anchor" href="#requirements">#</a></h2>
+  <ul>
+    <li><strong>Ubuntu 26.04 desktop</strong> (GNOME). Other Debian-based systems with similar package versions may work.</li>
+    <li>Each child has their own <strong>standard</strong> (non-admin) account. Parents' accounts are admins (in the <code>sudo</code> group) and are never managed.</li>
+    <li>Chrome and Brave, if you use them, installed from their <code>.deb</code> repositories (not snaps), so their policies apply.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="install">Install <a class="anchor" href="#install">#</a></h2>
+  <p>Guardian comes as two packages: <code>guardian-server</code> (the web page you use) and <code>guardian-agent</code> (which runs on the desktop). The simplest setup puts both on the family computer.</p>
+  <ol class="steps">
+    <li><strong>Install both packages.</strong> apt pulls in the Python libraries from Ubuntu. Both services start straight away, and the agent waits until it's enrolled.
+      <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_{{ site.data.apps.guardian.version }}_all.deb \
+                 ./guardian-agent_{{ site.data.apps.guardian.version }}_all.deb</pre></div>
+    </li>
+    <li><strong>Enroll the desktop.</strong> Open <code>http://127.0.0.1:8470</code>, tap <strong>Enroll device</strong>, and run the command it shows. The code works once, for 15 minutes:
+      <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
+      Within about 15 seconds the device appears, with its user accounts and installed apps.
+    </li>
+    <li><strong>Choose the accounts to manage</strong> (next section), then <strong>set up phone access</strong>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2 id="accounts">Choose the accounts <a class="anchor" href="#accounts">#</a></h2>
+  <p>On the device page, tap <strong>Manage this account</strong> for each child. Each account starts with sensible defaults, which you can change under <strong>Settings</strong> on their card:</p>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="clock" %}2 h / 3 h</h4><p>2 hours a day on weekdays and 3 at weekends, between 07:00 and 20:30.</p></div>
+    <div class="mini"><h4>{% include icon.html name="globe" %}Middle filter</h4><p>Blocks adult, gambling, dating, social, chat and VPN sites, with strict YouTube.</p></div>
+    <div class="mini"><h4>{% include icon.html name="apps" %}App rules</h4><p>Programs run from the home folder are closed, and games close during homework.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="phone">Phone access with Tailscale <a class="anchor" href="#phone">#</a></h2>
+  <p><a href="https://tailscale.com">Tailscale</a> gives your phones private HTTPS access to Guardian without exposing it to the internet. The free personal plan is enough.</p>
+  <ol class="steps">
+    <li><strong>Create a tailnet</strong> at <code>login.tailscale.com</code> with the account you want as your parent identity (Google, Apple, Microsoft, GitHub…).</li>
+    <li><strong>Turn on HTTPS.</strong> In the admin console under <em>DNS</em>, turn on <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong>.</li>
+    <li><strong>Install Tailscale on the machine running the server:</strong>
+      <div class="code"><pre><span class="prompt">$ </span>curl -fsSL https://tailscale.com/install.sh | sh</pre></div></li>
+    <li><strong>Run Guardian's setup.</strong> It logs the machine in if needed, publishes Guardian at <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>, asks which Tailscale accounts belong to parents, and restarts the server. Run it again to change the parents. <code>--disable</code> undoes it.
+      <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div></li>
+    <li><strong>On each parent's phone</strong>, install the Tailscale app and sign in. On iOS, turn on <strong>VPN On Demand</strong> so email links open without switching the VPN on first. Open the <code>…ts.net</code> address and choose <strong>Share → Add to Home Screen</strong>.</li>
+    <li><strong>A second parent:</strong> invite them in the admin console (<em>Users → Invite users</em>). Then run <code>setup-tailscale</code> again and add their login.</li>
+  </ol>
+
+  <h3 id="tailscale-notes">Keeping it locked down</h3>
+  <ul>
+    <li><strong>The address is private.</strong> Only devices in your tailnet can reach it, and only the logins you chose get in. Everyone else gets a 403.</li>
+    <li><strong>Use the tailnet address everywhere.</strong> After setup, <code>http://127.0.0.1:8470</code> returns 403, even on the desktop itself, because local requests carry no Tailscale identity. The agent is unaffected.</li>
+    <li><strong>Don't add kids' devices</strong> to the tailnet.</li>
+    <li><strong>Don't run <code>tailscale up --operator=…</code> on the family desktop.</strong> Without that option, only root can change Tailscale settings, so a child can't turn on an exit node to tunnel around the filter. If you use exit nodes, don't give the desktop access to them in the tailnet's access controls.</li>
+    <li><strong>The server must stay on <code>127.0.0.1</code></strong> (the default), because it trusts the identity header that <code>tailscale serve</code> adds.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="daily">Day to day <a class="anchor" href="#daily">#</a></h2>
+  <figure style="max-width:330px;margin-inline:auto">
+    <div class="phone-frame" style="width:100%;height:600px"><div class="screen"><img src="{{ '/assets/img/guardian/phone-device.webp' | relative_url }}" alt="The device page on a phone" width="800" height="2490" loading="lazy"></div></div>
+    <figcaption>The device page: requests at the top, then a card for each child.</figcaption>
+  </figure>
+  <p>The page updates itself every few seconds, so there's no need to reload it. Each child's card shows time used and time left, why there's none left, apps used today, and recently blocked sites, each with <strong>Allow</strong>.</p>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>+15m / +30m / +60m</strong>, <strong>−15m</strong></td><td>Changes today's screen time</td></tr>
+      <tr><td><strong>Homework 60m / 90m</strong></td><td>Starts homework mode: distractions blocked, and the time doesn't count</td></tr>
+      <tr><td><strong>Log out now</strong></td><td>Ends the child's session</td></tr>
+      <tr><td><strong>Send message</strong></td><td>Shows your message as a notification on their desktop</td></tr>
+      <tr><td><strong>Settings</strong> · <strong>Report</strong></td><td>Their rules, or the last 14 days of screen time, blocked sites, apps and requests</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">
+    {% include icon.html name="wifi-off" %}
+    <div><p><strong>If the agent is down</strong>, kids can still log in but have no internet. The filter fails closed on purpose.</p></div>
+  </div>
+
+  <h3 id="kids">What kids see</h3>
+  <ul>
+    <li>Notices before their time runs out, and when a site or app is blocked, with buttons to ask for more time or for an unblock.</li>
+    <li>A <strong>Guardian</strong> app in their app grid that shows their time left and lets them ask for time, ask for a site, or start and end homework mode.</li>
+    <li>When time is up: “Time's up — save your work”, five minutes' grace, then logout. Logging in again is refused, with the reason, until a parent gives more time.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="settings">Settings per child <a class="anchor" href="#settings">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Section</th><th>Options</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Screen time</strong></td><td>Minutes for each weekday, allowed hours for each weekday, a weekly homework schedule, and whether homework time counts. The day resets at 04:00.</td></tr>
+      <tr><td><strong>Internet filter</strong></td><td>Templates: <em>Little</em> (approved sites only), <em>Middle</em>, <em>Teen</em>. Categories, SafeSearch, YouTube (off / moderate / strict / blocked), your own allow and block lists.</td></tr>
+      <tr><td><strong>Apps</strong></td><td>For each installed app: blocked, a daily limit, or blocked during homework. Close games during homework. Close programs run from the home folder.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="email">Email <a class="anchor" href="#email">#</a></h2>
+  <p>Optionally, Guardian can email parents about requests, send alerts (such as the desktop going offline while a child is logged in) and a daily summary. Add your mail server to <code>/etc/guardian/server.env</code>:</p>
+  <div class="code"><pre>GUARDIAN_SMTP_HOST=smtp.example.com
+GUARDIAN_SMTP_PORT=587
+GUARDIAN_SMTP_SECURITY=starttls
+GUARDIAN_SMTP_USER=guardian@example.com
+GUARDIAN_SMTP_PASSWORD=&lt;app password&gt;
+GUARDIAN_PARENT_EMAILS=parent1@example.com,parent2@example.com
+GUARDIAN_SUMMARY_HOUR=20</pre></div>
+  <p>Restart the server (<code>sudo systemctl restart guardian-server</code>), then use <strong>Send a test email</strong> on the home page. Links in request emails are signed and valid for 24 hours. They open a confirmation page, and nothing changes until you press the button there.</p>
+</section>
+
+<section>
+  <h2 id="deployments">Where to run the server <a class="anchor" href="#deployments">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Setup</th><th>Server runs on</th><th>Parents reach it via</th><th>Parent login</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Simplest</strong></td><td>the family desktop</td><td>Tailscale</td><td>Tailscale identity</td></tr>
+      <tr><td><strong>Home server</strong></td><td>a Pi, NAS or spare PC</td><td>Tailscale</td><td>Tailscale identity</td></tr>
+      <tr><td><strong>Cloud, private</strong></td><td>a small cloud VM on your tailnet</td><td>Tailscale</td><td>Tailscale identity</td></tr>
+      <tr><td><strong>Cloud, public</strong></td><td>a VM behind HTTPS</td><td>the internet</td><td>password + authenticator code</td></tr>
+    </tbody>
+  </table></div>
+  <p>With the server on another machine, install <code>guardian-server</code> and Tailscale there and run <code>setup-tailscale</code> on it. Put the desktop on the tailnet too (<code>sudo tailscale up</code>, without <code>--operator</code>), and point the agent at the new server. It keeps its device token:</p>
+  <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent set-server https://&lt;box&gt;.&lt;tailnet&gt;.ts.net</pre></div>
+  <p class="small muted">The public option uses password logins with an authenticator app (<code>guardian-server add-parent you@example.com --totp</code>), rate-limited sign-in, and a reverse proxy such as Caddy for HTTPS. Use it only if Tailscale isn't possible on your phones. <code>guardian-server backup &lt;file&gt;</code> makes a consistent copy of the database while the server runs.</p>
+</section>
+
+<section>
+  <h2 id="testing">Testing safely <a class="anchor" href="#testing">#</a></h2>
+  <p>Try things on a throwaway account before using them on a real child's:</p>
+  <div class="code"><pre><span class="prompt">$ </span>sudo adduser guardiantest   <span class="cmt"># a standard account, NOT in the sudo group</span></pre></div>
+  <ul>
+    <li><strong>Screen time:</strong> manage the account, set today's minutes low (say 12) and log in. You should see the 10, 5 and 1-minute warnings, the 5-minute grace and the logout. A new login is refused until you tap <strong>+15m</strong>.</li>
+    <li><strong>Filter:</strong> <code>su - guardiantest -c "getent hosts tiktok.com"</code> prints <code>0.0.0.0</code>.</li>
+    <li><strong>What the agent thinks:</strong> <code>sudo guardian-agent status</code>. <strong>Its decisions:</strong> <code>journalctl -u guardian-agent -f</code>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="troubleshooting">Troubleshooting <a class="anchor" href="#troubleshooting">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Symptom</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>Device not updating</td><td><code>journalctl -u guardian-agent -n 50</code>. The card shows “updated … ago”.</td></tr>
+      <tr><td>The web page gives 403</td><td>Use the <code>…ts.net</code> address, from a device signed in as one of the parents you listed. Run <code>sudo guardian-server setup-tailscale</code> to change them.</td></tr>
+      <tr><td>A child has no internet</td><td>Is the agent running? <code>systemctl status guardian-agent</code>. The filter fails closed when it's down.</td></tr>
+      <tr><td>A site a child needs is blocked</td><td>Tap <strong>Allow</strong> under “Recently blocked”, or add it in Settings → Internet filter.</td></tr>
+      <tr><td>Self-check alerts</td><td><code>journalctl -u guardian-agent | grep self-check</code></td></tr>
+      <tr><td>Server logs</td><td><code>journalctl -u guardian-server -f</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="upgrade">Upgrading and removing <a class="anchor" href="#upgrade">#</a></h2>
+  <p>Install newer packages the same way. Settings, enrollment and history are kept, database changes migrate automatically, and your edits to files in <code>/etc/guardian/</code> survive upgrades.</p>
+  <div class="code"><pre><span class="prompt">$ </span>sudo apt remove guardian-agent guardian-server   <span class="cmt"># stop and remove, keep data</span>
+<span class="prompt">$ </span>sudo apt purge  guardian-agent guardian-server   <span class="cmt"># also delete state, database and config</span></pre></div>
+  <p>Removing the agent also removes its login check and firewall rules.</p>
+</section>

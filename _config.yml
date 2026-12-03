@@ -1,0 +1,15 @@
+title: dschouten
+description: Small, carefully made apps for the Ubuntu desktop.
+url: https://dschouten.github.io
+baseurl: ""
+github_user: dschouten
+# Downloads are attached to releases of this (public) repository.
+downloads_repo: dschouten/dschouten.github.io
+
+markdown: kramdown
+exclude:
+  - README.md
+  - scripts/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
