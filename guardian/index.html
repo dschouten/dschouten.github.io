@@ -2,8 +2,8 @@
 layout: base
 app: guardian
 section: overview
-title: Family screen time for the Linux desktop
-description: Guardian handles screen time, app control and per-child internet filtering for a shared Ubuntu desktop, managed from a parent's phone.
+title: Family screen time for Ubuntu computers
+description: Guardian handles screen time, app control and per-child internet filtering on every Ubuntu computer in the family, desktops and laptops alike, all managed from a parent's phone.
 ---
 {%- assign app = site.data.apps.guardian -%}
 <section class="hero">
@@ -13,8 +13,8 @@ description: Guardian handles screen time, app control and per-child internet fi
         <img src="{{ app.icon | relative_url }}" alt="">
         <span class="chip chip-soon"><span class="dot"></span>In testing · coming soon</span>
       </div>
-      <h1>Screen time and safe browsing for the family computer.</h1>
-      <p class="lede">Guardian manages each child's account on a shared Ubuntu desktop: daily time limits, a separate internet filter for each child, and app rules. You run it all from your phone, and kids can ask for more time with one tap.</p>
+      <h1>Screen time and safe browsing for every family computer.</h1>
+      <p class="lede">Guardian manages each child's account on your family's Ubuntu computers, from a shared machine in the kitchen to each child's own laptop: daily time limits, a separate internet filter for each child, and app rules. One server looks after them all, you run it from your phone, and kids can ask for more time with one tap.</p>
       <div class="btn-row" style="margin-top:1.8rem">
         <a class="btn btn-primary" href="{{ '/guardian/manual/' | relative_url }}">{% include icon.html name="book" stroke=2.2 %}Read the manual</a>
         <a class="btn btn-ghost" href="{{ '/guardian/architecture/' | relative_url }}">{% include icon.html name="layers" %}How it works</a>
@@ -22,6 +22,7 @@ description: Guardian handles screen time, app control and per-child internet fi
       <div class="meta">
         <span>{% include icon.html name="package" %}Two .deb packages</span>
         <span>{% include icon.html name="terminal" %}Ubuntu 26.04</span>
+        <span>{% include icon.html name="server" %}One server, many computers</span>
         <span>{% include icon.html name="phone" %}Phone-friendly web UI</span>
       </div>
     </div>
@@ -59,7 +60,7 @@ description: Guardian handles screen time, app control and per-child internet fi
         You got 30 more minutes.
       </div>
       <div class="bubble kid">
-        <div class="who">{% include icon.html name="home" %}Alex · family computer</div>
+        <div class="who">{% include icon.html name="home" %}Alex · laptop</div>
         Can you unblock scratch.mit.edu? It's for coding club.
       </div>
       <div class="bubble parent">
@@ -75,7 +76,7 @@ description: Guardian handles screen time, app control and per-child internet fi
     <div class="section-head reveal">
       <span class="eyebrow">What it does</span>
       <h2>Clear limits that kids can ask about.</h2>
-      <p>Guardian is for a computer the whole family shares, where each child has their own standard account and parents have admin accounts. Parents are never affected.</p>
+      <p>Guardian works on any Ubuntu computer where each child has their own standard account and parents have admin accounts, whether it's one computer the family shares or several. Parents are never affected.</p>
     </div>
     <div class="features">
       <div class="feature reveal"><div class="ico">{% include icon.html name="clock" %}</div><h3>Screen time</h3><p>A daily budget for each weekday and allowed hours. Warnings at 10, 5 and 1 minute left, a 5-minute grace period to save work, then logout. New logins are refused until you give more time.</p></div>
@@ -94,10 +95,10 @@ description: Guardian handles screen time, app control and per-child internet fi
       <div>
         <span class="eyebrow">From your phone</span>
         <h2>Everything on one card per child.</h2>
-        <p class="muted">The web page updates itself every few seconds. Each child's card shows time used and time left, why there's none left, apps used today, and sites blocked recently. Their requests appear at the top.</p>
+        <p class="muted">Every enrolled computer appears on one home page. Its page updates itself every few seconds, and each child's card shows time used and time left, why there's none left, apps used today, and sites blocked recently. Their requests appear at the top.</p>
         <ul class="checks">
           <li><strong>+15 / 30 / 60 min</strong>, <strong>−15 min</strong>, <strong>Homework 60 / 90 min</strong>, <strong>Log out now</strong></li>
-          <li><strong>Send a message</strong> that pops up on their desktop</li>
+          <li><strong>Send a message</strong> that pops up on their screen</li>
           <li><strong>Private access from anywhere</strong> through <a href="https://tailscale.com">Tailscale</a>, with nothing exposed to the internet</li>
         </ul>
       </div>
@@ -115,7 +116,7 @@ description: Guardian handles screen time, app control and per-child internet fi
         <ul class="checks">
           <li><strong>Admins are never affected.</strong> Only accounts you choose to manage are, and admin accounts can't be managed.</li>
           <li><strong>Logins fail open, the internet fails closed.</strong> If Guardian stops, a child can still log in but has no unfiltered internet.</li>
-          <li><strong>Decisions are made on the computer itself.</strong> It keeps enforcing the last rules it received while offline.</li>
+          <li><strong>Decisions are made on each computer.</strong> A laptop keeps enforcing the last rules it received while it's away from home or offline.</li>
           <li><strong>Hard to get around:</strong> encrypted DNS, DNS-over-HTTPS and VPN ports are blocked, and open connections are reset when rules change.</li>
         </ul>
       </div>
@@ -150,35 +151,38 @@ description: Guardian handles screen time, app control and per-child internet fi
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">How it fits together</span>
-      <h2>An agent on the desktop, a small web server for you.</h2>
-      <p>Both can run on the family computer, or the server can live on a home server or a small cloud machine. <a href="{{ '/guardian/architecture/' | relative_url }}">Read the architecture →</a></p>
+      <h2>An agent on each computer, one small server for you.</h2>
+      <p>Enroll as many Ubuntu computers as you like, desktops or laptops. They all sync with the same server, so you see every child on every computer in one place. The server can run on one of the family computers, a home server or a small cloud machine. With Tailscale, laptops keep syncing even when they leave the house. <a href="{{ '/guardian/architecture/' | relative_url }}">Read the architecture →</a></p>
+      <p class="small muted">A Windows agent is under consideration, so Windows PCs could join the same server. For now, Guardian manages Ubuntu only.</p>
     </div>
     <div class="diagram reveal">
-      <svg viewBox="0 0 900 220" role="img" aria-label="guardian-agent on the family desktop syncs every 5 seconds with guardian-server; parents' phones reach the server through Tailscale; the kid helper app talks to the agent.">
+      <svg viewBox="0 0 900 330" role="img" aria-label="Several Ubuntu computers, a shared desktop and two laptops, each run guardian-agent and sync every 5 seconds with one guardian-server. Parents' phones reach the server through Tailscale. A Windows agent is under consideration.">
         <defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
         <marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker></defs>
-        <rect x="10" y="10" width="420" height="200" rx="18" class="group"/>
-        <text x="30" y="36" class="t-label">Family desktop</text>
-        <rect x="30" y="56" width="180" height="130" rx="14" class="box"/>
-        <text x="120" y="88" text-anchor="middle" class="t">Kid's session</text>
-        <text x="120" y="112" text-anchor="middle" class="t-xs">Guardian helper app</text>
-        <text x="120" y="130" text-anchor="middle" class="t-xs">notices · ask for time</text>
-        <text x="120" y="148" text-anchor="middle" class="t-xs">homework mode</text>
-        <rect x="250" y="56" width="160" height="130" rx="14" class="box-solid"/>
-        <text x="330" y="96" text-anchor="middle" class="t-inv">guardian-agent</text>
-        <text x="330" y="118" text-anchor="middle" class="t-inv-sm">root service</text>
-        <text x="330" y="138" text-anchor="middle" class="t-inv-sm">time · filter · apps</text>
-        <path d="M212 121H246" class="ln" marker-end="url(#h1)" marker-start="url(#h1)"/>
-        <rect x="520" y="56" width="180" height="130" rx="14" class="box-accent"/>
-        <text x="610" y="96" text-anchor="middle" class="t">guardian-server</text>
-        <text x="610" y="118" text-anchor="middle" class="t-xs">web UI · email · reports</text>
-        <text x="610" y="136" text-anchor="middle" class="t-xs">SQLite</text>
-        <path d="M412 121H516" class="ln-accent flow" marker-end="url(#h2)" marker-start="url(#h2)"/>
-        <text x="464" y="110" text-anchor="middle" class="t-accent">sync · 5 s</text>
-        <rect x="770" y="56" width="120" height="130" rx="14" class="box-ext"/>
-        <text x="830" y="112" text-anchor="middle" class="t">Parents'</text><text x="830" y="132" text-anchor="middle" class="t">phones</text>
-        <path d="M766 121H704" class="ln-dash" marker-end="url(#h1)" marker-start="url(#h1)"/>
-        <text x="735" y="110" text-anchor="middle" class="t-xs">Tailscale</text>
+        <text x="20" y="22" class="t-label">Your family's computers</text>
+        <g>
+          <rect x="20" y="36" width="300" height="58" rx="13" class="box-solid"/>
+          <text x="40" y="61" class="t-inv">Shared family computer</text><text x="40" y="80" class="t-inv-sm">guardian-agent · Ubuntu</text>
+          <rect x="20" y="106" width="300" height="58" rx="13" class="box-solid"/>
+          <text x="40" y="131" class="t-inv">Sam's laptop</text><text x="40" y="150" class="t-inv-sm">guardian-agent · Ubuntu</text>
+          <rect x="20" y="176" width="300" height="58" rx="13" class="box-solid"/>
+          <text x="40" y="201" class="t-inv">Alex's laptop</text><text x="40" y="220" class="t-inv-sm">guardian-agent · Ubuntu</text>
+          <rect x="20" y="254" width="300" height="58" rx="13" class="box-ext"/>
+          <text x="40" y="279" class="t">Windows PC</text><text x="40" y="298" class="t-xs">agent under consideration</text>
+        </g>
+        <path d="M324 65 C 410 65, 420 160, 506 165" class="ln-accent flow" marker-end="url(#h2)"/>
+        <path d="M324 135 C 410 135, 420 170, 506 172" class="ln-accent flow" marker-end="url(#h2)"/>
+        <path d="M324 205 C 410 205, 420 180, 506 179" class="ln-accent flow" marker-end="url(#h2)"/>
+        <path d="M324 283 C 410 283, 420 195, 506 188" class="ln-dash" marker-end="url(#h1)"/>
+        <text x="350" y="40" class="t-accent">sync every 5 s</text>
+        <rect x="510" y="110" width="190" height="130" rx="14" class="box-accent"/>
+        <text x="605" y="152" text-anchor="middle" class="t">guardian-server</text>
+        <text x="605" y="174" text-anchor="middle" class="t-xs">every computer, every child</text>
+        <text x="605" y="192" text-anchor="middle" class="t-xs">web UI · email · reports</text>
+        <rect x="770" y="110" width="120" height="130" rx="14" class="box-ext"/>
+        <text x="830" y="168" text-anchor="middle" class="t">Parents'</text><text x="830" y="188" text-anchor="middle" class="t">phones</text>
+        <path d="M766 175H704" class="ln-dash" marker-end="url(#h1)" marker-start="url(#h1)"/>
+        <text x="735" y="164" text-anchor="middle" class="t-xs">Tailscale</text>
       </svg>
     </div>
   </div>
@@ -192,6 +196,7 @@ description: Guardian handles screen time, app control and per-child internet fi
     <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_*_all.deb ./guardian-agent_*_all.deb
 <span class="cmt"># open http://127.0.0.1:8470 → Enroll device, then:</span>
 <span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
+    <p class="small muted">Each further computer needs only <code>guardian-agent</code> and its own enrollment code.</p>
     <p class="small muted">The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
     {% endcapture %}
     {% include download.html app="guardian" soon=soon install=install %}
