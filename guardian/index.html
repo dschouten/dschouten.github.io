@@ -1,0 +1,161 @@
+---
+layout: base
+app: guardian
+section: overview
+title: Family screen time for the Linux desktop
+description: Guardian handles screen time, app control and per-child internet filtering for a shared Ubuntu desktop, managed from a parent's phone.
+---
+{%- assign app = site.data.apps.guardian -%}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="app-id">
+        <img src="{{ app.icon | relative_url }}" alt="">
+        <span class="chip chip-soon"><span class="dot"></span>In testing · coming soon</span>
+      </div>
+      <h1>Screen time and safe browsing for the family computer.</h1>
+      <p class="lede">Guardian manages each child's account on a shared Ubuntu desktop: daily time limits, a separate internet filter for each child, and app rules. You run it all from your phone, and kids can ask for more time with one tap.</p>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-primary" href="{{ '/guardian/manual/' | relative_url }}">{% include icon.html name="book" stroke=2.2 %}Read the manual</a>
+        <a class="btn btn-ghost" href="{{ '/guardian/architecture/' | relative_url }}">{% include icon.html name="layers" %}How it works</a>
+      </div>
+      <div class="meta">
+        <span>{% include icon.html name="package" %}Two .deb packages</span>
+        <span>{% include icon.html name="terminal" %}Ubuntu 26.04</span>
+        <span>{% include icon.html name="phone" %}Phone-friendly web UI</span>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone-frame"><div class="screen"><img src="{{ '/assets/img/guardian/phone-home.webp' | relative_url }}" alt="Home page: two requests waiting, one for more screen time and one to unblock a site" width="800" height="1640"></div></div>
+      <div class="phone-frame"><div class="screen"><img src="{{ '/assets/img/guardian/phone-device.webp' | relative_url }}" alt="Device page: requests with approve buttons, and a child's card with time used, time left and quick buttons" width="800" height="2490"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" style="margin-top:4rem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">What it does</span>
+      <h2>Clear limits that kids can ask about.</h2>
+      <p>Guardian is for a computer the whole family shares, where each child has their own standard account and parents have admin accounts. Parents are never affected.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal"><div class="ico">{% include icon.html name="clock" %}</div><h3>Screen time</h3><p>A daily budget for each weekday and allowed hours. Warnings at 10, 5 and 1 minute left, a 5-minute grace period to save work, then logout. New logins are refused until you give more time.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="globe" %}</div><h3>A filter for each child</h3><p>Category blocklists (adult, gambling, social, chat, video, games, VPN/proxy…), SafeSearch, YouTube Restricted Mode, and age templates. Works in every browser and app.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="apps" %}</div><h3>App control</h3><p>Block apps, set daily app limits, or allow some only outside homework time. Programs run from the home folder or Downloads are closed.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="book-open" %}</div><h3>Homework mode</h3><p>Distractions off, and the time doesn't count. Start it from your phone, put it on a weekly schedule, or let kids start it themselves.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="hand" %}</div><h3>Kids can ask</h3><p>For 15, 30 or 60 more minutes, or for a site to be unblocked. You approve from an email link or the web page, and they get an answer straight away.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="chart" %}</div><h3>For parents</h3><p>Live usage, apps used today, recently blocked sites with a one-tap <em>Allow</em>, a 14-day report, email alerts and a daily summary.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="split reveal">
+      <div>
+        <span class="eyebrow">From your phone</span>
+        <h2>Everything on one card per child.</h2>
+        <p class="muted">The web page updates itself every few seconds. Each child's card shows time used and time left, why there's none left, apps used today, and sites blocked recently. Their requests appear at the top.</p>
+        <ul class="checks">
+          <li><strong>+15 / 30 / 60 min</strong>, <strong>−15 min</strong>, <strong>Homework 60 / 90 min</strong>, <strong>Log out now</strong></li>
+          <li><strong>Send a message</strong> that pops up on their desktop</li>
+          <li><strong>Private access from anywhere</strong> through <a href="https://tailscale.com">Tailscale</a>, with nothing exposed to the internet</li>
+        </ul>
+      </div>
+      <div class="phones" style="height:520px">
+        <div class="phone-frame" style="height:470px"><div class="screen"><img src="{{ '/assets/img/guardian/phone-report.webp' | relative_url }}" alt="A child's report: screen time against budget, top apps and requests" width="800" height="940" loading="lazy"></div></div>
+        <div class="phone-frame" style="height:520px"><div class="screen"><img src="{{ '/assets/img/guardian/phone-device.webp' | relative_url }}" alt="" width="800" height="2490" loading="lazy" style="margin-top:-210px"></div></div>
+      </div>
+    </div>
+
+    <div class="split flip reveal">
+      <div>
+        <span class="eyebrow">Built to hold</span>
+        <h2>Fails safe, and doesn't lock anyone out.</h2>
+        <p class="muted">The design follows a few firm rules. You can read about each one in the <a href="{{ '/guardian/architecture/' | relative_url }}">architecture</a>.</p>
+        <ul class="checks">
+          <li><strong>Admins are never affected.</strong> Only accounts you choose to manage are, and admin accounts can't be managed.</li>
+          <li><strong>Logins fail open, the internet fails closed.</strong> If Guardian stops, a child can still log in but has no unfiltered internet.</li>
+          <li><strong>Decisions are made on the computer itself.</strong> It keeps enforcing the last rules it received while offline.</li>
+          <li><strong>Hard to get around:</strong> encrypted DNS, DNS-over-HTTPS and VPN ports are blocked, and open connections are reset when rules change.</li>
+        </ul>
+      </div>
+      <div class="diagram fit" style="margin:0">
+        <svg viewBox="0 0 520 380" role="img" aria-label="A child's DNS lookup is redirected by nftables to their own filter, which blocks, rewrites to SafeSearch, or forwards to Cloudflare for Families.">
+          <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker></defs>
+          <rect x="20" y="20" width="200" height="60" rx="12" class="box"/>
+          <text x="120" y="47" text-anchor="middle" class="t">A child's browser</text><text x="120" y="66" text-anchor="middle" class="t-xs">looks up tiktok.com</text>
+          <rect x="20" y="130" width="200" height="60" rx="12" class="box"/>
+          <text x="120" y="157" text-anchor="middle" class="t">nftables</text><text x="120" y="176" text-anchor="middle" class="t-xs">port 53 by UID → own port</text>
+          <rect x="20" y="240" width="200" height="70" rx="12" class="box-solid"/>
+          <text x="120" y="270" text-anchor="middle" class="t-inv">Their DNS filter</text><text x="120" y="290" text-anchor="middle" class="t-inv-sm">their rules · ~250k domains</text>
+          <path d="M120 82V126" class="ln" marker-end="url(#g1)"/><path d="M120 192V236" class="ln-accent flow" marker-end="url(#g2)"/>
+          <rect x="300" y="190" width="200" height="48" rx="12" class="box"/><text x="400" y="219" text-anchor="middle" class="t">Blocked → 0.0.0.0</text>
+          <rect x="300" y="251" width="200" height="48" rx="12" class="box"/><text x="400" y="280" text-anchor="middle" class="t">SafeSearch / Restricted</text>
+          <rect x="300" y="312" width="200" height="48" rx="12" class="box-ext"/><text x="400" y="341" text-anchor="middle" class="t">Cloudflare for Families</text>
+          <path d="M222 262L296 216" class="ln" marker-end="url(#g1)"/><path d="M222 275H296" class="ln" marker-end="url(#g1)"/><path d="M222 288L296 334" class="ln" marker-end="url(#g1)"/>
+          <rect x="300" y="20" width="200" height="130" rx="12" class="box-ext"/>
+          <text x="400" y="48" text-anchor="middle" class="t-sm" style="font-weight:650">Also blocked for kids</text>
+          <text x="400" y="74" text-anchor="middle" class="t-xs">DNS-over-TLS (port 853)</text>
+          <text x="400" y="94" text-anchor="middle" class="t-xs">known DoH resolver IPs</text>
+          <text x="400" y="114" text-anchor="middle" class="t-xs">VPN ports · bypass hosts</text>
+          <text x="400" y="134" text-anchor="middle" class="t-xs">browser DoH turned off</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it fits together</span>
+      <h2>An agent on the desktop, a small web server for you.</h2>
+      <p>Both can run on the family computer, or the server can live on a home server or a small cloud machine. <a href="{{ '/guardian/architecture/' | relative_url }}">Read the architecture →</a></p>
+    </div>
+    <div class="diagram reveal">
+      <svg viewBox="0 0 900 220" role="img" aria-label="guardian-agent on the family desktop syncs every 5 seconds with guardian-server; parents' phones reach the server through Tailscale; the kid helper app talks to the agent.">
+        <defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+        <marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker></defs>
+        <rect x="10" y="10" width="420" height="200" rx="18" class="group"/>
+        <text x="30" y="36" class="t-label">Family desktop</text>
+        <rect x="30" y="56" width="180" height="130" rx="14" class="box"/>
+        <text x="120" y="88" text-anchor="middle" class="t">Kid's session</text>
+        <text x="120" y="112" text-anchor="middle" class="t-xs">Guardian helper app</text>
+        <text x="120" y="130" text-anchor="middle" class="t-xs">notices · ask for time</text>
+        <text x="120" y="148" text-anchor="middle" class="t-xs">homework mode</text>
+        <rect x="250" y="56" width="160" height="130" rx="14" class="box-solid"/>
+        <text x="330" y="96" text-anchor="middle" class="t-inv">guardian-agent</text>
+        <text x="330" y="118" text-anchor="middle" class="t-inv-sm">root service</text>
+        <text x="330" y="138" text-anchor="middle" class="t-inv-sm">time · filter · apps</text>
+        <path d="M212 121H246" class="ln" marker-end="url(#h1)" marker-start="url(#h1)"/>
+        <rect x="520" y="56" width="180" height="130" rx="14" class="box-accent"/>
+        <text x="610" y="96" text-anchor="middle" class="t">guardian-server</text>
+        <text x="610" y="118" text-anchor="middle" class="t-xs">web UI · email · reports</text>
+        <text x="610" y="136" text-anchor="middle" class="t-xs">SQLite</text>
+        <path d="M412 121H516" class="ln-accent flow" marker-end="url(#h2)" marker-start="url(#h2)"/>
+        <text x="464" y="110" text-anchor="middle" class="t-accent">sync · 5 s</text>
+        <rect x="770" y="56" width="120" height="130" rx="14" class="box-ext"/>
+        <text x="830" y="112" text-anchor="middle" class="t">Parents'</text><text x="830" y="132" text-anchor="middle" class="t">phones</text>
+        <path d="M766 121H704" class="ln-dash" marker-end="url(#h1)" marker-start="url(#h1)"/>
+        <text x="735" y="110" text-anchor="middle" class="t-xs">Tailscale</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    {% capture soon %}<strong>Not published yet.</strong> Guardian works and is in testing. The packages will be published here once setting up phone access (Tailscale) is automated, so installing it is a single, guided step. Meanwhile, the <a href="{{ '/guardian/manual/' | relative_url }}">manual</a> and <a href="{{ '/guardian/architecture/' | relative_url }}">architecture</a> describe how it works today.{% endcapture %}
+    {% capture install %}
+    <p class="small muted">Once released, installing is two packages and one enrollment command:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_*_all.deb ./guardian-agent_*_all.deb
+<span class="cmt"># open http://127.0.0.1:8470 → Enroll device, then:</span>
+<span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
+    <p class="small muted">The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
+    {% endcapture %}
+    {% include download.html app="guardian" soon=soon install=install %}
+  </div>
+</section>

@@ -1,0 +1,16 @@
+{%- assign app = site.data.apps[page.app] -%}
+{%- assign base = '/' | append: app.slug | append: '/' -%}
+<div class="subnav">
+  <div class="wrap">
+    <a class="app" href="{{ base | relative_url }}"><img src="{{ app.icon | relative_url }}" alt="">{{ app.name }}</a>
+    <a class="tab" href="{{ base | relative_url }}"{% if page.section == "overview" %} aria-current="page"{% endif %}>Overview</a>
+    <a class="tab" href="{{ base | append: 'manual/' | relative_url }}"{% if page.section == "manual" %} aria-current="page"{% endif %}>Manual</a>
+    <a class="tab" href="{{ base | append: 'architecture/' | relative_url }}"{% if page.section == "architecture" %} aria-current="page"{% endif %}>Architecture</a>
+    <span class="spacer"></span>
+    {%- if app.available %}
+    <a class="tab" href="{{ base | relative_url }}#download">Download v{{ app.version }}</a>
+    {%- else %}
+    <span class="chip chip-soon"><span class="dot"></span>Coming soon</span>
+    {%- endif %}
+  </div>
+</div>

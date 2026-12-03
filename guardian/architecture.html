@@ -1,0 +1,270 @@
+---
+layout: doc
+app: guardian
+section: architecture
+permalink: /guardian/architecture/
+title: Architecture
+heading: How Guardian works
+intro: A root agent that enforces the rules on the desktop, and a small web server where parents set them. This page covers how the two talk, how each part works, and the rules the design follows.
+toc:
+  - { id: components, t: Components }
+  - { id: principles, t: Design principles }
+  - { id: protocol, t: Agent ↔ server protocol }
+  - { id: screentime, t: Screen time and the login check }
+  - { id: filter, t: Internet filter }
+  - { id: decision, t: How a lookup is decided, sub: true }
+  - { id: blocklists, t: Blocklists, sub: true }
+  - { id: apps, t: App control }
+  - { id: helper, t: Kid helper and requests }
+  - { id: ui, t: The parent web page }
+  - { id: security, t: Server security }
+  - { id: hardening, t: Hardening on the desktop }
+  - { id: files, t: Files on an installed system }
+  - { id: build, t: Build, test and release }
+---
+<section>
+  <h2 id="components">Components <a class="anchor" href="#components">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Package</th><th>Runs on</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>guardian-agent</code></td><td>the family desktop, as root</td><td>Screen time, the login check, a DNS filter for each child, app control, the kid helper app, sync</td></tr>
+      <tr><td><code>guardian-server</code></td><td>the desktop, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, email, reports, SQLite</td></tr>
+    </tbody>
+  </table></div>
+  <p>Both are <code>Architecture: all</code> packages that depend on Ubuntu's own Python libraries (FastAPI, Pydantic, dnslib…). There's no pip or virtualenv on the target machine, and security updates come through apt.</p>
+
+  <div class="diagram wide">
+    <svg viewBox="0 0 960 540" role="img" aria-label="On the family desktop, guardian-agent contains sessions, screentime, dnsproxy, firewall, apps, selfcheck, usersock and daemon modules; a PAM hook and the guardian-session helper talk to it. It syncs over HTTPS with guardian-server, which contains agent_api, web, kidrequests, notify, background and auth, and stores data in SQLite. Parents' phones reach the server through tailscale serve.">
+      <defs>
+        <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+        <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+      </defs>
+      <rect x="10" y="10" width="940" height="260" rx="18" class="group"/>
+      <text x="30" y="38" class="t-label">Family desktop</text>
+
+      <rect x="30" y="56" width="620" height="196" rx="16" class="box-solid"/>
+      <text x="50" y="86" class="t-inv">guardian-agent</text>
+      <text x="180" y="86" class="t-inv-sm">root systemd service · Restart=always</text>
+      <g class="t-inv-sm">
+        <rect x="50" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="62" y="126" class="t-inv" style="font-size:13px">sessions</text><text x="62" y="146" class="t-inv-sm" style="font-size:11px">login check, sessions</text>
+        <rect x="200" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="212" y="126" class="t-inv" style="font-size:13px">screentime</text><text x="212" y="146" class="t-inv-sm" style="font-size:11px">budgets, homework</text>
+        <rect x="350" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="362" y="126" class="t-inv" style="font-size:13px">dnsproxy</text><text x="362" y="146" class="t-inv-sm" style="font-size:11px">a filter per child</text>
+        <rect x="500" y="102" width="132" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="512" y="126" class="t-inv" style="font-size:13px">firewall</text><text x="512" y="146" class="t-inv-sm" style="font-size:11px">nftables</text>
+        <rect x="50" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="62" y="198" class="t-inv" style="font-size:13px">apps</text><text x="62" y="218" class="t-inv-sm" style="font-size:11px">identify + close</text>
+        <rect x="200" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="212" y="198" class="t-inv" style="font-size:13px">selfcheck</text><text x="212" y="218" class="t-inv-sm" style="font-size:11px">every 60 s</text>
+        <rect x="350" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="362" y="198" class="t-inv" style="font-size:13px">usersock</text><text x="362" y="218" class="t-inv-sm" style="font-size:11px">kid helper socket</text>
+        <rect x="500" y="174" width="132" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
+        <text x="512" y="198" class="t-inv" style="font-size:13px">daemon</text><text x="512" y="218" class="t-inv-sm" style="font-size:11px">loops, sync</text>
+      </g>
+
+      <rect x="690" y="56" width="240" height="88" rx="14" class="box"/>
+      <text x="710" y="86" class="t">pam-hook</text>
+      <text x="710" y="106" class="t-xs">run by pam_exec at login</text>
+      <text x="710" y="124" class="t-xs">/run/guardian/pam.sock</text>
+      <rect x="690" y="164" width="240" height="88" rx="14" class="box"/>
+      <text x="710" y="194" class="t">guardian-session</text>
+      <text x="710" y="214" class="t-xs">GTK 4 helper, runs as the child</text>
+      <text x="710" y="232" class="t-xs">notices · requests · homework</text>
+      <path d="M686 100H654" class="ln" marker-end="url(#b1)" marker-start="url(#b1)"/>
+      <path d="M686 208H654" class="ln" marker-end="url(#b1)" marker-start="url(#b1)"/>
+
+      <path d="M340 256V334" class="ln-accent flow" marker-end="url(#b2)" marker-start="url(#b2)"/>
+      <text x="352" y="292" class="t-accent">HTTPS (or localhost) · device token</text>
+      <text x="352" y="310" class="t-xs">sync every 5 s, only what changed</text>
+
+      <rect x="30" y="338" width="620" height="180" rx="16" class="box-accent"/>
+      <text x="50" y="368" class="t">guardian-server</text>
+      <text x="180" y="368" class="t-xs">FastAPI + Jinja · 127.0.0.1:8470</text>
+      <g>
+        <rect x="50" y="384" width="140" height="56" rx="9" class="box"/><text x="62" y="406" class="t" style="font-size:13px">agent_api</text><text x="62" y="425" class="t-xs">enroll, sync</text>
+        <rect x="200" y="384" width="140" height="56" rx="9" class="box"/><text x="212" y="406" class="t" style="font-size:13px">web</text><text x="212" y="425" class="t-xs">parent UI, htmx</text>
+        <rect x="350" y="384" width="140" height="56" rx="9" class="box"/><text x="362" y="406" class="t" style="font-size:13px">kidrequests</text><text x="362" y="425" class="t-xs">requests, alerts</text>
+        <rect x="500" y="384" width="132" height="56" rx="9" class="box"/><text x="512" y="406" class="t" style="font-size:13px">auth</text><text x="512" y="425" class="t-xs">tailscale | password</text>
+        <rect x="50" y="450" width="140" height="56" rx="9" class="box"/><text x="62" y="472" class="t" style="font-size:13px">notify</text><text x="62" y="491" class="t-xs">email, signed links</text>
+        <rect x="200" y="450" width="140" height="56" rx="9" class="box"/><text x="212" y="472" class="t" style="font-size:13px">background</text><text x="212" y="491" class="t-xs">alerts, summary</text>
+        <rect x="350" y="450" width="282" height="56" rx="9" class="box"/><text x="362" y="472" class="t" style="font-size:13px">SQLite (WAL)</text><text x="362" y="491" class="t-xs">devices, rules, usage, requests</text>
+      </g>
+
+      <rect x="740" y="380" width="190" height="96" rx="14" class="box-ext"/>
+      <text x="835" y="420" text-anchor="middle" class="t">Parents' phones</text>
+      <text x="835" y="442" text-anchor="middle" class="t-xs">browser, added to home screen</text>
+      <path d="M736 428H654" class="ln-dash" marker-end="url(#b1)" marker-start="url(#b1)"/>
+      <text x="695" y="418" text-anchor="middle" class="t-xs">tailscale</text>
+      <text x="695" y="448" text-anchor="middle" class="t-xs">serve</text>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <h2 id="principles">Design principles <a class="anchor" href="#principles">#</a></h2>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="users" %}Admins are never affected</h4><p>Only accounts a parent opts in are managed, and members of <code>sudo</code> can't be. The login hook skips admins and system accounts entirely, and firewall rules match only managed children's UIDs.</p></div>
+    <div class="mini"><h4>{% include icon.html name="shield" %}Logins fail open, internet fails closed</h4><p>If the agent is down, a child can still log in, so a bug can't lock anyone out. But their DNS redirect stays in place, so they get no unfiltered internet.</p></div>
+    <div class="mini"><h4>{% include icon.html name="server" %}The agent decides locally</h4><p>It keeps enforcing its last cached rules while offline. Its usage counts are the real ones, and the server keeps a copy.</p></div>
+    <div class="mini"><h4>{% include icon.html name="book-closed" %}No data in code</h4><p>IP addresses, ports, hostnames and domain lists live in titled <code>.conf</code> files, or come from maintained upstream blocklists.</p></div>
+    <div class="mini"><h4>{% include icon.html name="package" %}Portable core</h4><p>Session tracking uses Linux-PAM, <code>/proc</code> and pidfds, not logind. Filtering uses nftables. systemd features are optional, with fallbacks.</p></div>
+    <div class="mini"><h4>{% include icon.html name="lock" %}Kids can't read the code</h4><p>The agent's code and config are root-only. The server's code is readable only by its service user.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="protocol">Agent ↔ server protocol <a class="anchor" href="#protocol">#</a></h2>
+  <p>Both sides share Pydantic models in <code>guardian_shared/protocol.py</code>.</p>
+  <ul>
+    <li><strong>Enrollment:</strong> a parent creates a one-time code in the web page (8 characters, valid 15 minutes, single use, with failed attempts rate-limited). The agent sends it with host details and gets back a device ID and a random bearer token, which the server stores hashed. Re-enrolling the same machine (same <code>/etc/machine-id</code>) keeps its history.</li>
+    <li><strong>Sync</strong> (<code>POST /api/v1/sync</code>) runs every 5 seconds, and immediately when a child makes a request. Each part of the report is sent only if it changed since the server last acknowledged it, and all of them every 5 minutes, so an idle sync is a few hundred bytes.</li>
+  </ul>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="upload" %}Up, from the agent</h4><p>Host info, who's logged in, installed apps (when they change), rules version, screen-time usage, DNS stats, app usage and closed apps, blocklist status, events, acknowledged commands.</p></div>
+    <div class="mini"><h4>{% include icon.html name="download" %}Down, from the server</h4><p>The full rules whenever the agent's version is out of date, plus queued commands (<code>logout</code>, <code>notify</code>, <code>request_result</code>…), sent again until acknowledged and dropped after 10 minutes.</p></div>
+  </div>
+  <p>The rules hold, for each managed child, daily minutes per weekday, allowed hours, a homework schedule, filter rules and app rules, plus grants (bonus minutes, homework windows). Every change bumps the version.</p>
+</section>
+
+<section>
+  <h2 id="screentime">Screen time and the login check <a class="anchor" href="#screentime">#</a></h2>
+  <div class="diagram">
+    <svg viewBox="0 0 860 170" role="img" aria-label="Timeline of a session: OK, warnings at 10, 5 and 1 minute left, time's up with a 5 minute grace, then logout; new logins are refused until more time is granted.">
+      <defs><linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#1f8a4c"/><stop offset=".6" stop-color="#1f8a4c"/><stop offset=".78" stop-color="#d08a00"/><stop offset="1" stop-color="#c0352b"/></linearGradient></defs>
+      <rect x="20" y="64" width="820" height="14" rx="7" fill="url(#tl)"/>
+      <g class="t-xs">
+        <circle cx="20" cy="71" r="9" fill="#1f8a4c"/><text x="12" y="44" class="t-sm" style="font-weight:650">Login allowed</text><text x="12" y="108">“N min left”</text>
+        <circle cx="520" cy="71" r="7" fill="#d08a00"/><text x="520" y="44" text-anchor="middle" class="t-sm" style="font-weight:650">10 · 5 · 1 min</text><text x="520" y="108" text-anchor="middle">warnings</text>
+        <circle cx="660" cy="71" r="7" fill="#d08a00"/><text x="660" y="44" text-anchor="middle" class="t-sm" style="font-weight:650">Time's up</text><text x="660" y="108" text-anchor="middle">5 min to save work</text>
+        <circle cx="840" cy="71" r="9" fill="#c0352b"/><text x="820" y="44" text-anchor="end" class="t-sm" style="font-weight:650">Logged out</text><text x="840" y="108" text-anchor="end">new logins refused</text>
+      </g>
+      <text x="20" y="150" class="t-xs">Usage counts while any of the child's processes run. The day resets at 04:00, and unused time doesn't carry over.</text>
+    </svg>
+  </div>
+  <ul>
+    <li><strong>Budget</strong> is the day's minutes plus bonus grants. After the warnings and the grace period (1 minute if grace was already used that day), the agent ends the session with <code>loginctl terminate-user</code>, then SIGTERM and SIGKILL.</li>
+    <li><strong>The login check:</strong> a PAM profile adds <code>pam_exec</code> and Guardian's hook to the account and session stacks, after lines that skip system accounts and the <code>sudo</code> group. Its priority places it before SSSD's <code>sufficient pam_localuser.so</code>, which would otherwise approve every local account first. The hook asks the agent over a root-only socket (2 s timeout, fail-open). A refusal shows the reason, such as “No screen time left today…”.</li>
+    <li><strong>Backstop:</strong> a session that starts with no time left, meaning the check was bypassed, gets a 10-second notice and is logged out.</li>
+    <li><strong>Homework mode:</strong> the time doesn't count (unless set to), there's no logout, and login is allowed with no budget left. Homework restrictions apply. Children can end only homework they started themselves.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="filter">Internet filter <a class="anchor" href="#filter">#</a></h2>
+  <p><strong>System DNS isn't touched.</strong> On Ubuntu a child's lookups leave as port-53 packets owned by their UID. nftables redirects each managed child's port-53 traffic, to any address including a hard-coded 8.8.8.8, to that child's own filter port on localhost. The port tells the proxy whose lookup it is. Admins and root keep using systemd-resolved as normal.</p>
+
+  <h3 id="decision">How a lookup is decided</h3>
+  <ol class="pipeline">
+    <li><span class="n">1</span><span>Firefox's DNS-over-HTTPS canary domain</span><span class="r block">NXDOMAIN</span></li>
+    <li><span class="n">2</span><span>Encrypted-DNS hostnames</span><span class="r block">always blocked</span></li>
+    <li><span class="n">3</span><span>The parent's allow list</span><span class="r allow">allowed</span></li>
+    <li><span class="n">4</span><span>The parent's block list</span><span class="r block">blocked</span></li>
+    <li><span class="n">5</span><span>Approved-sites-only mode (the <em>Little</em> template)</span><span class="r block">otherwise blocked</span></li>
+    <li><span class="n">6</span><span>Homework categories, while homework is on</span><span class="r block">blocked</span></li>
+    <li><span class="n">7</span><span>YouTube: blocked, or Restricted Mode via CNAME</span><span class="r rewrite">rewritten</span></li>
+    <li><span class="n">8</span><span>Blocked categories</span><span class="r block">blocked</span></li>
+    <li><span class="n">9</span><span>SafeSearch for search engines</span><span class="r rewrite">rewritten</span></li>
+    <li><span class="n">10</span><span>Everything else goes to Cloudflare for Families (adult + malware), with a small cache</span><span class="r allow">forwarded</span></li>
+  </ol>
+  <p>Blocked names resolve to <code>0.0.0.0</code> / <code>::</code>.</p>
+  <ul>
+    <li><strong>Changes apply to open connections too.</strong> When a child's rules or homework state change, the agent closes that child's open TCP and QUIC sockets with <code>ss -K</code>, so a browser that cached an address has to look it up again and gets the new answer.</li>
+    <li><strong>Outgoing traffic is locked down</strong> for managed children: DNS-over-TLS (port 853), port 443 to known DoH resolver IPs, and VPN ports are rejected. Chrome and Brave have DoH turned off by policy, and Brave's Tor and VPN features are disabled.</li>
+    <li><strong>Notices:</strong> a child sees “Website blocked: X (reason)” only for sites they actually went to, not for blocked trackers inside allowed pages, and at most once per site every 5 minutes.</li>
+  </ul>
+
+  <h3 id="blocklists">Blocklists</h3>
+  <p>Sources are listed in <code>blocklist-sources.conf</code>: <strong>HaGeZi</strong> (NSFW, gambling, social, DoH/VPN/proxy bypass), <strong>UT1</strong> (dating, chat, games, audio-video) and the <strong>Blocklist Project</strong> (WhatsApp). They're downloaded at start-up and daily, with conditional requests and an hourly retry on failure, and cached locally. A download with too few entries, or one that shrinks by more than half, is rejected and the cached copy kept. That's roughly 250,000 domains in all, and a lookup takes microseconds.</p>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Template</th><th>Blocks</th><th>YouTube</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Little</strong></td><td>Everything except approved sites</td><td>blocked</td></tr>
+      <tr><td><strong>Middle</strong> (≈ 8–12)</td><td>adult, gambling, dating, social, chat, VPN</td><td>strict</td></tr>
+      <tr><td><strong>Teen</strong> (≈ 13–15)</td><td>adult, gambling, dating, VPN</td><td>moderate</td></tr>
+      <tr><td><em>+ Homework</em></td><td>adds social, video and games while homework is on</td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="apps">App control <a class="anchor" href="#apps">#</a></h2>
+  <ul>
+    <li><strong>Detection:</strong> the kernel's netlink process connector reports each new program instantly. A 2-second sweep of <code>/proc</code> catches anything missed and tracks time per app.</li>
+    <li><strong>Identification</strong> uses the installed <code>.desktop</code> files. A process belongs to an app if its executable matches the app's resolved <code>Exec=</code> binary or lies in the app's own install folder. Otherwise the cgroup scope the desktop creates for each app (<code>app-gnome-…</code>, <code>snap.…</code>, <code>app-flatpak-…</code>) decides, and child processes inherit it. Generic launchers like <code>flatpak</code>, <code>env</code> or interpreters never identify an app.</li>
+    <li><strong>Rules for each child:</strong> blocked, a daily limit (with warnings at 5 and 1 minute left), or blocked during homework. Games close during homework by default.</li>
+    <li><strong>Home-folder programs:</strong> anything run from <code>$HOME</code>, <code>/tmp</code>, <code>/dev/shm</code> and similar places, plus user-installed flatpaks, is closed. The exception is programs started inside a system-installed app that isn't a launcher, such as games started by Steam.</li>
+    <li><strong>Closing:</strong> SIGTERM, then SIGKILL after 3 seconds, only for managed children's processes. The child sees “&lt;App&gt; was closed: &lt;reason&gt;”.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="helper">Kid helper and requests <a class="anchor" href="#helper">#</a></h2>
+  <p><code>guardian-session</code> is a small GTK 4 app that runs as the child. It starts automatically at login and also appears as “Guardian” in the app grid. It connects to the agent's socket, and the agent identifies the child with <code>SO_PEERCRED</code>, so a helper can act only for its own account. If a child's session has no helper after 45 seconds, the agent starts one through the child's systemd user manager.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 860 200" role="img" aria-label="Request flow: the child asks in the helper, the agent sends it at once, the server stores it and emails parents, a parent approves, and the result returns to the agent and the child.">
+      <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+      <rect x="10" y="40" width="150" height="70" rx="12" class="box"/><text x="85" y="70" text-anchor="middle" class="t">Child asks</text><text x="85" y="90" text-anchor="middle" class="t-xs">+30 min, or a site</text>
+      <rect x="185" y="40" width="150" height="70" rx="12" class="box-solid"/><text x="260" y="70" text-anchor="middle" class="t-inv">Agent</text><text x="260" y="90" text-anchor="middle" class="t-inv-sm">syncs at once</text>
+      <rect x="360" y="40" width="150" height="70" rx="12" class="box-accent"/><text x="435" y="70" text-anchor="middle" class="t">Server</text><text x="435" y="90" text-anchor="middle" class="t-xs">stores, emails</text>
+      <rect x="535" y="40" width="150" height="70" rx="12" class="box-ext"/><text x="610" y="70" text-anchor="middle" class="t">Parent</text><text x="610" y="90" text-anchor="middle" class="t-xs">taps approve</text>
+      <rect x="710" y="40" width="140" height="70" rx="12" class="box"/><text x="780" y="70" text-anchor="middle" class="t">Granted</text><text x="780" y="90" text-anchor="middle" class="t-xs">bonus or allow entry</text>
+      <path d="M162 75H181" class="ln" marker-end="url(#r1)"/><path d="M337 75H356" class="ln" marker-end="url(#r1)"/><path d="M512 75H531" class="ln" marker-end="url(#r1)"/><path d="M687 75H706" class="ln" marker-end="url(#r1)"/>
+      <path d="M780 114 V150 H85 V114" class="ln-dash" marker-end="url(#r1)"/>
+      <text x="432" y="172" text-anchor="middle" class="t-xs">request_result command → notice to the child, usually within a few seconds</text>
+    </svg>
+  </div>
+  <ul>
+    <li><strong>Limits:</strong> one pending request of each kind, a 10-minute cooldown after a decline, and the same request can be repeated after 3 hours unanswered. The first parent to answer wins.</li>
+    <li><strong>Email links</strong> are signed and last 24 hours. They open a confirmation page, because a GET request never changes anything. Alerts are limited to one every 6 hours per device and kind.</li>
+    <li><strong>Reports</strong> show each child's last 14 days: screen time against budget, blocked lookups, top apps and requests.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="ui">The parent web page <a class="anchor" href="#ui">#</a></h2>
+  <p>Server-rendered Jinja templates styled with Pico CSS. The parts that change (each child's card, pending requests, the device header) are separate templates that <strong>htmx</strong> fetches again every 5 seconds and swaps in place. The message box sits outside those parts, so typing is never lost. Polling pauses while the tab is hidden. All assets are bundled and served locally, with no CDN, so a strict same-origin Content Security Policy holds, and htmx runs with <code>allowEval</code> off.</p>
+</section>
+
+<section>
+  <h2 id="security">Server security <a class="anchor" href="#security">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Auth mode</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td><code>tailscale</code></td><td>Listens on 127.0.0.1 behind <code>tailscale serve</code> and trusts its <code>Tailscale-User-Login</code> header for the listed parent logins. <code>setup-tailscale</code> configures it in one step.</td></tr>
+      <tr><td><code>password</code></td><td>scrypt hashes, optional TOTP, signed 30-day cookie (<code>Secure; HttpOnly; SameSite=Lax</code>), and a lockout after 5 failures in 15 minutes, per IP and per account.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every form post must carry a same-site <code>Origin</code> or <code>Referer</code> (CSRF protection). Responses send CSP, <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, <code>Referrer-Policy: no-referrer</code> (so email tokens never leak) and HSTS over HTTPS. Revoking a device invalidates its token.</p>
+</section>
+
+<section>
+  <h2 id="hardening">Hardening on the desktop <a class="anchor" href="#hardening">#</a></h2>
+  <ul>
+    <li><strong>Self-checks every 60 seconds:</strong> a missing nftables table is restored. A disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing browser policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
+    <li><strong>File permissions:</strong> the agent's code and config are root-only. The only world-readable files are ones children's processes must read: the helper, browser policies, desktop entries and the PAM profile.</li>
+    <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, raw-IP connections and VPN or proxy tools that aren't on the lists or closed as apps, and other devices in the house.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="files">Files on an installed system <a class="anchor" href="#files">#</a></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Path</th><th>Access</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>/var/lib/guardian/</code></td><td>root 0700</td><td>enrollment, state, rules, usage, apps, cached blocklists</td></tr>
+      <tr><td><code>/run/guardian/pam.sock</code></td><td>root 0600</td><td>PAM hook ↔ agent</td></tr>
+      <tr><td><code>/run/guardian-user/session.sock</code></td><td>0666, peer-checked</td><td>kid helper ↔ agent</td></tr>
+      <tr><td><code>/etc/guardian/agent/*.conf</code></td><td>root 0600, conffiles</td><td>blocklist sources, DoH IPs, VPN ports, SafeSearch hosts</td></tr>
+      <tr><td><code>/etc/guardian/server.env</code></td><td>root:guardian-server 0640</td><td>server settings (auth, SMTP, URLs)</td></tr>
+      <tr><td><code>/var/lib/guardian-server/guardian.db</code></td><td>guardian-server</td><td>SQLite database, migrated automatically</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="build">Build, test and release <a class="anchor" href="#build">#</a></h2>
+  <p>The version lives in a <code>VERSION</code> file. Untagged builds are numbered <code>X.Y.Z~devN+gSHA</code>, so every commit upgrades cleanly and sorts before the release.</p>
+  <p>CI runs in an <code>ubuntu:26.04</code> container with the same capabilities the real root service has. It runs the test suite against Ubuntu's library versions, installs SSSD as on a real desktop, builds and installs both packages, and takes a real child account through the login check, the DNS filter and nftables, app control, a request with parent approval, the hardening checks and the file permissions. Then it purges both packages and checks that nothing is left behind.</p>
+</section>

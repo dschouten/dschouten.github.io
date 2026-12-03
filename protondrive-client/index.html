@@ -1,0 +1,144 @@
+---
+layout: base
+app: pdc
+section: overview
+title: An unofficial GNOME client for Proton Drive
+description: Proton Drive Client is an unofficial GNOME app for Proton Drive on Ubuntu. Browse, upload and edit your files in a window like Files, with read-only local copies of chosen folders.
+---
+{%- assign app = site.data.apps.pdc -%}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="app-id">
+        <img src="{{ app.icon | relative_url }}" alt="">
+        <span class="chip chip-ok"><span class="dot"></span>Version {{ app.version }}</span>
+      </div>
+      <h1>Proton Drive, at home on your GNOME desktop.</h1>
+      <p class="lede">A simple window in the style of Files for browsing, uploading and editing your Drive. Chosen folders are also copied to your disk as read-only files that every app can open.</p>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-primary" href="#download">{% include icon.html name="download" stroke=2.2 %}Download for Ubuntu</a>
+        <a class="btn btn-ghost" href="{{ '/protondrive-client/manual/' | relative_url }}">{% include icon.html name="book" %}Read the manual</a>
+      </div>
+      <div class="meta">
+        <span>{% include icon.html name="package" %}.deb · {{ app.size }}</span>
+        <span>{% include icon.html name="terminal" %}Ubuntu 24.04+</span>
+        <span>{% include icon.html name="lock" %}MIT licensed</span>
+      </div>
+    </div>
+    <div class="hero-shot theme-img">
+      <div class="window back"><img src="{{ '/assets/img/protondrive-client/list-upload.webp' | relative_url }}" alt="" width="1000" height="660"></div>
+      <div class="window">
+        <img class="light-only" src="{{ '/assets/img/protondrive-client/browse-light.webp' | relative_url }}" alt="The main window: a sidebar with My files, Shared with me and Trash, and a grid of purple folders and files" width="1000" height="660">
+        <img class="dark-only" src="{{ '/assets/img/protondrive-client/browse-dark.webp' | relative_url }}" alt="The main window in dark mode" width="1000" height="660">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" style="margin-top:4rem">
+  <div class="wrap">
+    <div class="disclaimer reveal" style="margin-bottom:3rem">
+      {% include icon.html name="info" %}
+      <div><strong>Unofficial.</strong> This app is not made or endorsed by Proton AG. It is built on Proton's official open-source <code>proton-drive</code> command-line tool, which comes bundled in the package. Your files stay end-to-end encrypted with Proton, and the app never sees your password.</div>
+    </div>
+    <div class="section-head reveal">
+      <span class="eyebrow">What it does</span>
+      <h2>Everything you'd do in Files, for your Drive.</h2>
+      <p>It works like the GNOME Files app, with the same shortcuts, right-click menus and drag and drop. The purple accent shows you which window is your Drive.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal"><div class="ico">{% include icon.html name="folder" %}</div><h3>Browse</h3><p>My files, Shared with me and Trash. Grid or list view, search as you type, and folders you've opened before load instantly.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="upload" %}</div><h3>Manage files</h3><p>New folder, upload by dropping files on the window, download, rename, move, move to Trash with Undo, and restore.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="edit" %}</div><h3>Open and edit</h3><p>Double-click any file to open it in its usual app. When you save, the change is uploaded as a new revision.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="mirror" %}</div><h3>Local mirror</h3><p>Read-only copies of chosen folders in <code>~/ProtonDrive</code>, so Files and every app's Open dialog can reach them.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="zap" %}</div><h3>Keeps working in the background</h3><p>A small service keeps transfers, saves and the mirror going after you close the window.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="eye-off" %}</div><h3>Private by design</h3><p>You sign in through your browser, and the session is kept in your keyring. Logs never contain file contents, tokens or email addresses.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="split reveal">
+      <div>
+        <span class="eyebrow">Transfers</span>
+        <h2>Out of the way until you need it.</h2>
+        <p class="muted">There's no transfer panel taking up space. A small progress ring appears in the header bar while something is uploading or downloading. Click it for details, to cancel, or to retry.</p>
+        <ul class="checks">
+          <li><strong>Drop to upload</strong>: drop files onto the window or straight onto a folder.</li>
+          <li><strong>Drag to move</strong>: drag items onto a folder inside the app.</li>
+          <li><strong>Nothing gets overwritten</strong>: if a file changed on Drive while you were editing it, your version is saved next to it as a “conflicted copy”.</li>
+        </ul>
+      </div>
+      <div class="window"><img src="{{ '/assets/img/protondrive-client/list-upload.webp' | relative_url }}" alt="List view of a Documents folder with a message saying an upload finished" width="1000" height="660" loading="lazy"></div>
+    </div>
+
+    <div class="split flip reveal">
+      <div>
+        <span class="eyebrow">The mirror</span>
+        <h2>Your Drive in every Open dialog.</h2>
+        <p class="muted">Choose folders under <em>Preferences → Mirror</em>. They're copied to <code>~/ProtonDrive</code>, which is added to the Files sidebar. The copies are read-only, so your changes always go through the app, where errors and conflicts can be shown to you.</p>
+        <ul class="checks">
+          <li>Changes you make in the app reach the mirror <strong>within seconds</strong>.</li>
+          <li>Changes made elsewhere are picked up by a <strong>quick check every 5 minutes</strong> and a <strong>full check every 2 hours</strong>, or straight away with Sync Now.</li>
+          <li>Stopping mirroring a folder removes <strong>only the local copy</strong>. Nothing on Drive changes.</li>
+        </ul>
+      </div>
+      <div class="window"><img src="{{ '/assets/img/protondrive-client/prefs-mirror.webp' | relative_url }}" alt="The Mirror preferences page with one mirrored folder and the check intervals" width="1000" height="660" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it fits together</span>
+      <h2>A window, a background service, and Proton's own tool.</h2>
+      <p>The window does no network work itself. It asks a per-user background service, which runs Proton's official CLI and keeps the mirror up to date. <a href="{{ '/protondrive-client/architecture/' | relative_url }}">Read the architecture →</a></p>
+    </div>
+    <div class="diagram reveal">
+      <svg viewBox="0 0 900 230" role="img" aria-label="The window talks to a background service over D-Bus; the service runs the proton-drive CLI, which talks to Proton, and writes the mirror folder that Files and other apps read.">
+        <defs>
+          <marker id="o-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="o-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+        </defs>
+        <rect x="10" y="30" width="200" height="86" rx="14" class="box-accent"/>
+        <text x="110" y="66" text-anchor="middle" class="t">Proton Drive Client</text>
+        <text x="110" y="88" text-anchor="middle" class="t-sm">the window (GTK 4)</text>
+
+        <rect x="330" y="20" width="240" height="106" rx="14" class="box-solid"/>
+        <text x="450" y="60" text-anchor="middle" class="t-inv">protondrive-syncd</text>
+        <text x="450" y="82" text-anchor="middle" class="t-inv-sm">background service</text>
+        <text x="450" y="102" text-anchor="middle" class="t-inv-sm">jobs · cache · mirror</text>
+
+        <rect x="690" y="30" width="200" height="86" rx="14" class="box"/>
+        <text x="790" y="66" text-anchor="middle" class="t">proton-drive CLI</text>
+        <text x="790" y="88" text-anchor="middle" class="t-sm">bundled, official</text>
+
+        <rect x="330" y="166" width="240" height="54" rx="12" class="box"/>
+        <text x="450" y="198" text-anchor="middle" class="t">~/ProtonDrive (read-only)</text>
+        <rect x="690" y="166" width="200" height="54" rx="12" class="box-ext"/>
+        <text x="790" y="198" text-anchor="middle" class="t">Proton servers</text>
+        <rect x="10" y="166" width="200" height="54" rx="12" class="box-ext"/>
+        <text x="110" y="198" text-anchor="middle" class="t">Files &amp; other apps</text>
+
+        <path d="M214 73 H326" class="ln-accent flow" marker-end="url(#o-b)" marker-start="url(#o-b)"/>
+        <text x="270" y="64" text-anchor="middle" class="t-accent">D-Bus</text>
+        <path d="M574 73 H686" class="ln" marker-end="url(#o-a)"/>
+        <path d="M450 130 V162" class="ln" marker-end="url(#o-a)"/>
+        <path d="M790 120 V162" class="ln-dash" marker-end="url(#o-a)" marker-start="url(#o-a)"/>
+        <text x="800" y="146" class="t-xs">encrypted</text>
+        <path d="M326 193 H214" class="ln" marker-end="url(#o-a)"/>
+        <text x="270" y="185" text-anchor="middle" class="t-xs">reads</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    {% capture note %}Proton's <code>proton-drive</code> CLI is included, so there's nothing else to install.{% endcapture %}
+    {% include download.html app="pdc" note=note %}
+    <p class="small muted" style="margin-top:1.5rem">After installing, open <strong>Proton Drive Client</strong> from the app grid. The first time, it asks you to sign in with your Proton account in your web browser and offers to set up the mirror. Everyone who uses the computer signs in with their own Proton account. Nothing runs as root. <a href="{{ '/protondrive-client/manual/' | relative_url }}">Full manual →</a></p>
+  </div>
+</section>

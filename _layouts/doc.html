@@ -1,0 +1,23 @@
+---
+layout: base
+---
+<header class="doc-hero">
+  <div class="wrap">
+    <span class="eyebrow">{{ site.data.apps[page.app].name }} · {{ page.section | capitalize }}</span>
+    <h1>{{ page.heading | default: page.title }}</h1>
+    {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+  </div>
+</header>
+<div class="wrap doc">
+  <nav class="toc" aria-label="On this page">
+    <div class="label">On this page</div>
+    <ol>
+      {%- for item in page.toc %}
+      <li{% if item.sub %} class="sub"{% endif %}><a href="#{{ item.id }}">{{ item.t }}</a></li>
+      {%- endfor %}
+    </ol>
+  </nav>
+  <article class="prose">
+{{ content }}
+  </article>
+</div>
