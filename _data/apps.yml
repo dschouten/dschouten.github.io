@@ -22,7 +22,7 @@ guardian:
   slug: guardian
   accent: "#0a7ea4"
   icon: /assets/img/guardian/icon.svg
-  tagline: Screen time, app control and internet filtering for a shared family desktop.
+  tagline: Screen time, app control and internet filtering for the family's Ubuntu computers, run from your phone.
   available: false
   version: 0.1.7
-  requires: Ubuntu 26.04 desktop (GNOME)
+  requires: Ubuntu 26.04 with GNOME, on desktops and laptops

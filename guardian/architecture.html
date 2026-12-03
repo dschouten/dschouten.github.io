@@ -5,7 +5,7 @@ section: architecture
 permalink: /guardian/architecture/
 title: Architecture
 heading: How Guardian works
-intro: A root agent that enforces the rules on the desktop, and a small web server where parents set them. This page covers how the two talk, how each part works, and the rules the design follows.
+intro: A root agent that enforces the rules on each computer, and a small web server where parents set them for all of them. This page covers how the two talk, how each part works, and the rules the design follows.
 toc:
   - { id: components, t: Components }
   - { id: principles, t: Design principles }
@@ -18,7 +18,7 @@ toc:
   - { id: helper, t: Kid helper and requests }
   - { id: ui, t: The parent web page }
   - { id: security, t: Server security }
-  - { id: hardening, t: Hardening on the desktop }
+  - { id: hardening, t: Hardening on each computer }
   - { id: files, t: Files on an installed system }
   - { id: build, t: Build, test and release }
 ---
@@ -27,20 +27,21 @@ toc:
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Package</th><th>Runs on</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td><code>guardian-agent</code></td><td>the family desktop, as root</td><td>Screen time, the login check, a DNS filter for each child, app control, the kid helper app, sync</td></tr>
-      <tr><td><code>guardian-server</code></td><td>the desktop, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, email, reports, SQLite</td></tr>
+      <tr><td><code>guardian-agent</code></td><td>each managed Ubuntu computer (desktop or laptop), as root</td><td>Screen time, the login check, a DNS filter for each child, app control, the kid helper app, sync</td></tr>
+      <tr><td><code>guardian-server</code></td><td>one of those computers, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, email, reports, SQLite</td></tr>
     </tbody>
   </table></div>
   <p>Both are <code>Architecture: all</code> packages that depend on Ubuntu's own Python libraries (FastAPI, Pydantic, dnslib…). There's no pip or virtualenv on the target machine, and security updates come through apt.</p>
+  <p><strong>One server, many computers.</strong> Each computer enrolls separately and gets its own token, page and rules, so a family can run one server for every machine in the house. A Windows agent is under consideration. The protocol is JSON over HTTPS, described by shared models, so a second agent could talk to the same server.</p>
 
   <div class="diagram wide">
-    <svg viewBox="0 0 960 540" role="img" aria-label="On the family desktop, guardian-agent contains sessions, screentime, dnsproxy, firewall, apps, selfcheck, usersock and daemon modules; a PAM hook and the guardian-session helper talk to it. It syncs over HTTPS with guardian-server, which contains agent_api, web, kidrequests, notify, background and auth, and stores data in SQLite. Parents' phones reach the server through tailscale serve.">
+    <svg viewBox="0 0 960 540" role="img" aria-label="On each managed computer, guardian-agent contains sessions, screentime, dnsproxy, firewall, apps, selfcheck, usersock and daemon modules; a PAM hook and the guardian-session helper talk to it. It syncs over HTTPS with guardian-server, which contains agent_api, web, kidrequests, notify, background and auth, and stores data in SQLite. Parents' phones reach the server through tailscale serve.">
       <defs>
         <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
         <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
       </defs>
       <rect x="10" y="10" width="940" height="260" rx="18" class="group"/>
-      <text x="30" y="38" class="t-label">Family desktop</text>
+      <text x="30" y="38" class="t-label">Each managed computer</text>
 
       <rect x="30" y="56" width="620" height="196" rx="16" class="box-solid"/>
       <text x="50" y="86" class="t-inv">guardian-agent</text>
@@ -240,11 +241,11 @@ toc:
 </section>
 
 <section>
-  <h2 id="hardening">Hardening on the desktop <a class="anchor" href="#hardening">#</a></h2>
+  <h2 id="hardening">Hardening on each computer <a class="anchor" href="#hardening">#</a></h2>
   <ul>
     <li><strong>Self-checks every 60 seconds:</strong> a missing nftables table is restored. A disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing browser policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
     <li><strong>File permissions:</strong> the agent's code and config are root-only. The only world-readable files are ones children's processes must read: the helper, browser policies, desktop entries and the PAM profile.</li>
-    <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, raw-IP connections and VPN or proxy tools that aren't on the lists or closed as apps, and other devices in the house.</li>
+    <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, raw-IP connections and VPN or proxy tools that aren't on the lists or closed as apps, and devices without an agent, such as phones, tablets and consoles.</li>
   </ul>
 </section>
 
@@ -266,5 +267,5 @@ toc:
 <section>
   <h2 id="build">Build, test and release <a class="anchor" href="#build">#</a></h2>
   <p>The version lives in a <code>VERSION</code> file. Untagged builds are numbered <code>X.Y.Z~devN+gSHA</code>, so every commit upgrades cleanly and sorts before the release.</p>
-  <p>CI runs in an <code>ubuntu:26.04</code> container with the same capabilities the real root service has. It runs the test suite against Ubuntu's library versions, installs SSSD as on a real desktop, builds and installs both packages, and takes a real child account through the login check, the DNS filter and nftables, app control, a request with parent approval, the hardening checks and the file permissions. Then it purges both packages and checks that nothing is left behind.</p>
+  <p>CI runs in an <code>ubuntu:26.04</code> container with the same capabilities the real root service has. It runs the test suite against Ubuntu's library versions, installs SSSD as Ubuntu's desktop edition does, builds and installs both packages, and takes a real child account through the login check, the DNS filter and nftables, app control, a request with parent approval, the hardening checks and the file permissions. Then it purges both packages and checks that nothing is left behind.</p>
 </section>
