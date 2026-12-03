@@ -96,7 +96,11 @@ code, kbd, pre { font-family: var(--mono); font-size: 0.88em; }
   border: 1px solid var(--line);
   padding: 0.1em 0.38em;
   border-radius: 6px;
-  white-space: nowrap;
+  /* Long commands wrap at spaces (and mid-word only if one word is too long),
+     so they never overflow cards or table cells on narrow screens. */
+  overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 kbd {
   display: inline-block;
@@ -587,7 +591,6 @@ figcaption { color: var(--text-3); font-size: 0.86rem; margin-top: 0.7rem; text-
   .phones .phone-frame:nth-child(1) { display: none; }
   .tier { grid-template-columns: 1fr; gap: 0.3rem; }
   .product-card .art { height: 220px; }
-  :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
   .subnav .app { font-size: 0; margin-right: 0.25rem; }
   .download .pane { padding: 1.5rem; }
 }
