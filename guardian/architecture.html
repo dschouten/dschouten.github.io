@@ -31,11 +31,11 @@ toc:
       <tr><td><code>guardian-server</code></td><td>one of those computers, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, email, reports, SQLite</td></tr>
     </tbody>
   </table></div>
-  <p>Both are <code>Architecture: all</code> packages that depend on Ubuntu's own Python libraries (FastAPI, Pydantic, dnslib…). There's no pip or virtualenv on the target machine, and security updates come through apt.</p>
-  <p><strong>One server, many computers.</strong> Each computer enrolls separately and gets its own token, page and rules, so a family can run one server for every machine in the house. A Windows agent is under consideration. The protocol is JSON over HTTPS, described by shared models, so a second agent could talk to the same server.</p>
+  <p>Both are <code>Architecture: all</code> packages that depend only on software from Ubuntu's own archive. Nothing else is downloaded at install time, and security updates come through apt.</p>
+  <p><strong>One server, many computers.</strong> Each computer enrolls separately and gets its own token, page and rules, so a family can run one server for every machine in the house. A Windows agent is under consideration. The protocol is JSON over HTTPS, so a second agent could talk to the same server.</p>
 
   <div class="diagram wide">
-    <svg viewBox="0 0 960 540" role="img" aria-label="On each managed computer, guardian-agent contains sessions, screentime, dnsproxy, firewall, apps, selfcheck, usersock and daemon modules; a PAM hook and the guardian-session helper talk to it. It syncs over HTTPS with guardian-server, which contains agent_api, web, kidrequests, notify, background and auth, and stores data in SQLite. Parents' phones reach the server through tailscale serve.">
+    <svg viewBox="0 0 960 540" role="img" aria-label="On each managed computer, guardian-agent handles the login check, screen time, DNS filters, firewall, app control, self-checks, the link to the kid helper app and sync; a PAM hook and the guardian-session helper talk to it. It syncs over HTTPS with guardian-server, which provides the agent API, parent web UI, requests, sign-in, email and scheduled jobs, and stores data in SQLite. Parents' phones reach the server through tailscale serve.">
       <defs>
         <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
         <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
@@ -48,21 +48,21 @@ toc:
       <text x="180" y="86" class="t-inv-sm">root systemd service · Restart=always</text>
       <g class="t-inv-sm">
         <rect x="50" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="62" y="126" class="t-inv" style="font-size:13px">sessions</text><text x="62" y="146" class="t-inv-sm" style="font-size:11px">login check, sessions</text>
+        <text x="62" y="126" class="t-inv" style="font-size:13px">Login check</text><text x="62" y="146" class="t-inv-sm" style="font-size:11px">PAM, session tracking</text>
         <rect x="200" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="212" y="126" class="t-inv" style="font-size:13px">screentime</text><text x="212" y="146" class="t-inv-sm" style="font-size:11px">budgets, homework</text>
+        <text x="212" y="126" class="t-inv" style="font-size:13px">Screen time</text><text x="212" y="146" class="t-inv-sm" style="font-size:11px">budgets, homework</text>
         <rect x="350" y="102" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="362" y="126" class="t-inv" style="font-size:13px">dnsproxy</text><text x="362" y="146" class="t-inv-sm" style="font-size:11px">a filter per child</text>
+        <text x="362" y="126" class="t-inv" style="font-size:13px">DNS filters</text><text x="362" y="146" class="t-inv-sm" style="font-size:11px">a filter per child</text>
         <rect x="500" y="102" width="132" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="512" y="126" class="t-inv" style="font-size:13px">firewall</text><text x="512" y="146" class="t-inv-sm" style="font-size:11px">nftables</text>
+        <text x="512" y="126" class="t-inv" style="font-size:13px">Firewall</text><text x="512" y="146" class="t-inv-sm" style="font-size:11px">nftables</text>
         <rect x="50" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="62" y="198" class="t-inv" style="font-size:13px">apps</text><text x="62" y="218" class="t-inv-sm" style="font-size:11px">identify + close</text>
+        <text x="62" y="198" class="t-inv" style="font-size:13px">App control</text><text x="62" y="218" class="t-inv-sm" style="font-size:11px">identify + close</text>
         <rect x="200" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="212" y="198" class="t-inv" style="font-size:13px">selfcheck</text><text x="212" y="218" class="t-inv-sm" style="font-size:11px">every 60 s</text>
+        <text x="212" y="198" class="t-inv" style="font-size:13px">Self-checks</text><text x="212" y="218" class="t-inv-sm" style="font-size:11px">every 60 s</text>
         <rect x="350" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="362" y="198" class="t-inv" style="font-size:13px">usersock</text><text x="362" y="218" class="t-inv-sm" style="font-size:11px">kid helper socket</text>
+        <text x="362" y="198" class="t-inv" style="font-size:13px">Helper link</text><text x="362" y="218" class="t-inv-sm" style="font-size:11px">socket for the kid app</text>
         <rect x="500" y="174" width="132" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="512" y="198" class="t-inv" style="font-size:13px">daemon</text><text x="512" y="218" class="t-inv-sm" style="font-size:11px">loops, sync</text>
+        <text x="512" y="198" class="t-inv" style="font-size:13px">Sync</text><text x="512" y="218" class="t-inv-sm" style="font-size:11px">to the server, 5 s</text>
       </g>
 
       <rect x="690" y="56" width="240" height="88" rx="14" class="box"/>
@@ -82,15 +82,15 @@ toc:
 
       <rect x="30" y="338" width="620" height="180" rx="16" class="box-accent"/>
       <text x="50" y="368" class="t">guardian-server</text>
-      <text x="180" y="368" class="t-xs">FastAPI + Jinja · 127.0.0.1:8470</text>
+      <text x="180" y="368" class="t-xs">web app · 127.0.0.1:8470</text>
       <g>
-        <rect x="50" y="384" width="140" height="56" rx="9" class="box"/><text x="62" y="406" class="t" style="font-size:13px">agent_api</text><text x="62" y="425" class="t-xs">enroll, sync</text>
-        <rect x="200" y="384" width="140" height="56" rx="9" class="box"/><text x="212" y="406" class="t" style="font-size:13px">web</text><text x="212" y="425" class="t-xs">parent UI, htmx</text>
-        <rect x="350" y="384" width="140" height="56" rx="9" class="box"/><text x="362" y="406" class="t" style="font-size:13px">kidrequests</text><text x="362" y="425" class="t-xs">requests, alerts</text>
-        <rect x="500" y="384" width="132" height="56" rx="9" class="box"/><text x="512" y="406" class="t" style="font-size:13px">auth</text><text x="512" y="425" class="t-xs">tailscale | password</text>
-        <rect x="50" y="450" width="140" height="56" rx="9" class="box"/><text x="62" y="472" class="t" style="font-size:13px">notify</text><text x="62" y="491" class="t-xs">email, signed links</text>
-        <rect x="200" y="450" width="140" height="56" rx="9" class="box"/><text x="212" y="472" class="t" style="font-size:13px">background</text><text x="212" y="491" class="t-xs">alerts, summary</text>
-        <rect x="350" y="450" width="282" height="56" rx="9" class="box"/><text x="362" y="472" class="t" style="font-size:13px">SQLite (WAL)</text><text x="362" y="491" class="t-xs">devices, rules, usage, requests</text>
+        <rect x="50" y="384" width="140" height="56" rx="9" class="box"/><text x="62" y="406" class="t" style="font-size:13px">Agent API</text><text x="62" y="425" class="t-xs">enroll, sync</text>
+        <rect x="200" y="384" width="140" height="56" rx="9" class="box"/><text x="212" y="406" class="t" style="font-size:13px">Parent web UI</text><text x="212" y="425" class="t-xs">live-updating pages</text>
+        <rect x="350" y="384" width="140" height="56" rx="9" class="box"/><text x="362" y="406" class="t" style="font-size:13px">Requests</text><text x="362" y="425" class="t-xs">requests, alerts</text>
+        <rect x="500" y="384" width="132" height="56" rx="9" class="box"/><text x="512" y="406" class="t" style="font-size:13px">Sign-in</text><text x="512" y="425" class="t-xs">tailscale | password</text>
+        <rect x="50" y="450" width="140" height="56" rx="9" class="box"/><text x="62" y="472" class="t" style="font-size:13px">Email</text><text x="62" y="491" class="t-xs">email, signed links</text>
+        <rect x="200" y="450" width="140" height="56" rx="9" class="box"/><text x="212" y="472" class="t" style="font-size:13px">Scheduled jobs</text><text x="212" y="491" class="t-xs">alerts, daily summary</text>
+        <rect x="350" y="450" width="282" height="56" rx="9" class="box"/><text x="362" y="472" class="t" style="font-size:13px">SQLite database</text><text x="362" y="491" class="t-xs">devices, rules, usage, requests</text>
       </g>
 
       <rect x="740" y="380" width="190" height="96" rx="14" class="box-ext"/>
@@ -117,7 +117,7 @@ toc:
 
 <section>
   <h2 id="protocol">Agent ↔ server protocol <a class="anchor" href="#protocol">#</a></h2>
-  <p>Both sides share Pydantic models in <code>guardian_shared/protocol.py</code>.</p>
+  <p>The agent and server share one definition of every message, so both sides always agree on the format.</p>
   <ul>
     <li><strong>Enrollment:</strong> a parent creates a one-time code in the web page (8 characters, valid 15 minutes, single use, with failed attempts rate-limited). The agent sends it with host details and gets back a device ID and a random bearer token, which the server stores hashed. Re-enrolling the same machine (same <code>/etc/machine-id</code>) keeps its history.</li>
     <li><strong>Sync</strong> (<code>POST /api/v1/sync</code>) runs every 5 seconds, and immediately when a child makes a request. Each part of the report is sent only if it changed since the server last acknowledged it, and all of them every 5 minutes, so an idle sync is a few hundred bytes.</li>
@@ -225,7 +225,7 @@ toc:
 
 <section>
   <h2 id="ui">The parent web page <a class="anchor" href="#ui">#</a></h2>
-  <p>Server-rendered Jinja templates styled with Pico CSS. The parts that change (each child's card, pending requests, the device header) are separate templates that <strong>htmx</strong> fetches again every 5 seconds and swaps in place. The message box sits outside those parts, so typing is never lost. Polling pauses while the tab is hidden. All assets are bundled and served locally, with no CDN, so a strict same-origin Content Security Policy holds, and htmx runs with <code>allowEval</code> off.</p>
+  <p>Pages are rendered on the server and work on any phone browser. The parts that change (each child's card, pending requests, the computer's status) refresh themselves every 5 seconds and are swapped in place, without reloading the page. The message box sits outside those parts, so typing is never lost, and refreshing pauses while the tab is hidden. All scripts and styles are served by Guardian itself, with no CDN, so a strict same-origin Content Security Policy holds.</p>
 </section>
 
 <section>
