@@ -1,73 +1,30 @@
 ---
 layout: base
-description: Small, carefully made apps for the Ubuntu desktop — Proton Drive Client and Guardian.
+description: Projects by dschouten, including Proton Drive Client and Guardian for the Ubuntu desktop.
 ---
-{%- assign pdc = site.data.apps.pdc -%}
-{%- assign g = site.data.apps.guardian -%}
-<section class="home-hero">
+<section class="home-hero light">
   <div class="grid-bg"></div>
   <div class="wrap">
-    <span class="eyebrow">Open-source apps for Ubuntu</span>
-    <h1>Desktop software that <span class="grad">feels at home</span> on GNOME.</h1>
-    <p class="lede">Two apps I built for my own Linux desktop and now share. Each one is a single <code>.deb</code> you install with apt, comes with a full manual, and has its design written down so you can see exactly how it works.</p>
+    <h1>Hi, I'm <span class="grad">dschouten</span>.</h1>
+    <p class="lede">This is where I share the things I make. For now that's two apps for the Ubuntu desktop. More is on the way.</p>
   </div>
 </section>
 
 <div class="wrap">
-  <div class="products">
-    <article class="product-card reveal" style="--accent:#6d4aff; --accent-2:#9b85ff;">
-      <div class="art">
-        <img class="shot" src="{{ '/assets/img/protondrive-client/browse-light.webp' | relative_url }}" alt="The Proton Drive Client window showing folders and files" width="1000" height="660" loading="lazy">
-      </div>
-      <div class="body">
-        <div class="title">
-          <img src="{{ pdc.icon | relative_url }}" alt="">
-          <h2><a class="stretched" href="{{ '/protondrive-client/' | relative_url }}" style="color:inherit;text-decoration:none">{{ pdc.name }}</a></h2>
-          <span class="chip chip-ok"><span class="dot"></span>v{{ pdc.version }}</span>
+  <section class="home-section">
+    <h2>Software</h2>
+    <ul class="project-list">
+      {%- for pair in site.data.apps %}{% assign a = pair[1] %}
+      <li class="project reveal" style="--accent:{{ a.accent }}">
+        <img src="{{ a.icon | relative_url }}" alt="">
+        <div>
+          <h3><a href="{{ '/' | append: a.slug | append: '/' | relative_url }}">{{ a.name }}</a>
+            {%- if a.available %} <span class="chip chip-ok"><span class="dot"></span>v{{ a.version }}</span>{% else %} <span class="chip chip-soon"><span class="dot"></span>Coming soon</span>{% endif %}</h3>
+          <p>{{ a.tagline }}</p>
         </div>
-        <p class="muted">An unofficial GNOME client for Proton Drive. Browse, upload and edit your encrypted files in a window that looks like Files, and keep read-only copies of chosen folders in <code>~/ProtonDrive</code>.</p>
-        <div class="links">
-          <a class="primary" href="{{ '/protondrive-client/' | relative_url }}#download">Download</a>
-          <a href="{{ '/protondrive-client/' | relative_url }}">Overview</a>
-          <a href="{{ '/protondrive-client/manual/' | relative_url }}">Manual</a>
-          <a href="{{ '/protondrive-client/architecture/' | relative_url }}">Architecture</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="product-card reveal" style="--accent:#0a7ea4; --accent-2:#2bb3c9;">
-      <div class="art">
-        <img class="phone a" src="{{ '/assets/img/guardian/phone-home.webp' | relative_url }}" alt="Guardian's home page on a phone, with requests waiting" width="800" height="1640" loading="lazy">
-        <img class="phone b" src="{{ '/assets/img/guardian/phone-device.webp' | relative_url }}" alt="Guardian's device page on a phone, with screen-time controls" width="800" height="2490" loading="lazy">
-      </div>
-      <div class="body">
-        <div class="title">
-          <img src="{{ g.icon | relative_url }}" alt="">
-          <h2><a class="stretched" href="{{ '/guardian/' | relative_url }}" style="color:inherit;text-decoration:none">{{ g.name }}</a></h2>
-          <span class="chip chip-soon"><span class="dot"></span>Coming soon</span>
-        </div>
-        <p class="muted">Screen time, app control and internet filtering for a shared family desktop, run from your phone. Kids can ask for more time or for a site to be unblocked, and you answer with one tap.</p>
-        <div class="links">
-          <a class="primary" href="{{ '/guardian/' | relative_url }}">Overview</a>
-          <a href="{{ '/guardian/manual/' | relative_url }}">Manual</a>
-          <a href="{{ '/guardian/architecture/' | relative_url }}">Architecture</a>
-        </div>
-      </div>
-    </article>
-  </div>
-
-  <div class="principles">
-    <div class="principle reveal">
-      <h3>Native, not a web wrapper</h3>
-      <p>GTK 4 and libadwaita on the desktop, systemd services underneath, packaged as ordinary <code>.deb</code> files.</p>
-    </div>
-    <div class="principle reveal">
-      <h3>Nothing hidden</h3>
-      <p>Every app has a manual for users and an architecture write-up that explains each design choice and trade-off.</p>
-    </div>
-    <div class="principle reveal">
-      <h3>Your data stays yours</h3>
-      <p>No telemetry and no accounts with me. Your data lives on your own machine or with services you already use.</p>
-    </div>
-  </div>
+        <span class="go">{% include icon.html name="arrow" stroke=2 %}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
 </div>

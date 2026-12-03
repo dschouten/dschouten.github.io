@@ -32,7 +32,45 @@ description: Guardian handles screen time, app control and per-child internet fi
   </div>
 </section>
 
-<section class="band alt" style="margin-top:4rem">
+<section class="band" id="why" style="margin-top:1.5rem">
+  <div class="wrap why">
+    <div class="reveal">
+      <span class="eyebrow">Why it exists</span>
+      <h2>The requests come in when you're not there.</h2>
+      <div class="story">
+        <p>Guardian exists because Qustodio and similar parental-control services don't support Linux. The Parental Controls app that comes with GNOME is clunky and limited, and it only works at the computer itself.</p>
+        <p>That last part matters most. Parents are often away from home, or just not at the computer, when the asks come in: <strong>“Can I have 30 more minutes?”</strong>, or <strong>“My homework's done, can you unblock that site?”</strong></p>
+        <p>With Guardian, those requests come to your phone, and you can answer from wherever you are with one tap.</p>
+      </div>
+    </div>
+    <div class="scenario reveal" aria-label="Example: a child asks for more time from the family computer and a parent approves from their phone.">
+      <div class="bubble sys">7:40 pm · you're out of the house</div>
+      <div class="bubble kid">
+        <div class="who">{% include icon.html name="home" %}Sam · family computer</div>
+        Can I have 30 more minutes? Finishing my science project.
+      </div>
+      <div class="bubble parent">
+        <div class="who">{% include icon.html name="phone" %}You · from your phone</div>
+        Approve the request
+        <div class="acts"><span>+15m</span><span class="on">+30m</span><span>+60m</span><span>Decline</span></div>
+      </div>
+      <div class="bubble kid">
+        <div class="who">{% include icon.html name="shield" %}Guardian</div>
+        You got 30 more minutes.
+      </div>
+      <div class="bubble kid">
+        <div class="who">{% include icon.html name="home" %}Alex · family computer</div>
+        Can you unblock scratch.mit.edu? It's for coding club.
+      </div>
+      <div class="bubble parent">
+        <div class="who">{% include icon.html name="phone" %}You</div>
+        <div class="acts" style="margin-top:0"><span class="on">Allow scratch.mit.edu</span><span>Decline</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">What it does</span>
