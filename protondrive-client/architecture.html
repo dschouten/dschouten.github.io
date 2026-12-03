@@ -27,7 +27,7 @@ toc:
   <p>The app has two halves. An <strong>explorer window</strong> handles every change to your Drive. A <strong>read-only local mirror</strong> lets Files and other apps reach Drive files as ordinary files. Both rest on a background service, which is the only process that talks to Proton, through Proton's official <code>proton-drive</code> CLI.</p>
 
   <div class="diagram wide">
-    <svg viewBox="0 0 960 470" role="img" aria-label="Architecture: the GTK window talks over D-Bus to protondrive-syncd, which contains a job queue, mirror engine, SQLite metadata cache and a DriveBackend interface implemented by ProtonCliBackend, which drives the bundled proton-drive CLI that talks to Proton. The service writes the read-only mirror folder, which Files and other apps read.">
+    <svg viewBox="0 0 960 470" role="img" aria-label="Architecture: the GTK window talks over D-Bus to protondrive-syncd, which contains a job queue, mirror engine, SQLite metadata cache and a Drive backend interface whose Proton CLI backend drives the bundled proton-drive CLI that talks to Proton. The service writes the read-only mirror folder, which Files and other apps read.">
       <defs>
         <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
         <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
@@ -55,8 +55,8 @@ toc:
       <text x="560" y="221" text-anchor="middle" class="t-sm" style="font-weight:650">Metadata cache</text>
       <text x="560" y="238" text-anchor="middle" class="t-xs">SQLite · stale-while-revalidate</text>
       <rect x="400" y="276" width="320" height="78" rx="10" class="box-solid"/>
-      <text x="560" y="304" text-anchor="middle" class="t-inv">DriveBackend interface</text>
-      <text x="560" y="326" text-anchor="middle" class="t-inv-sm">ProtonCliBackend · FakeBackend (tests)</text>
+      <text x="560" y="304" text-anchor="middle" class="t-inv">Drive backend interface</text>
+      <text x="560" y="326" text-anchor="middle" class="t-inv-sm">Proton CLI backend · in-memory backend (tests)</text>
       <path d="M475 172V192" class="ln" marker-end="url(#a1)"/>
       <path d="M645 172V192" class="ln" marker-end="url(#a1)"/>
       <path d="M560 252V272" class="ln" marker-end="url(#a1)"/>
@@ -106,7 +106,7 @@ toc:
 
 <section>
   <h2 id="backend">The CLI backend <a class="anchor" href="#backend">#</a></h2>
-  <p><code>DriveBackend</code> is an abstract interface: list, info, size, download, upload, mkdir, rename, move, trash, restore, delete, empty trash, and sign-in status. Nothing above it knows that a CLI exists. <code>ProtonCliBackend</code> uses the CLI in two ways:</p>
+  <p>The service reaches Drive only through a backend interface: list, info, size, download, upload, make folder, rename, move, trash, restore, delete, empty trash, and sign-in status. Nothing above it knows that a CLI exists. The Proton CLI backend uses the CLI in two ways:</p>
   <div class="cards-2">
     <div class="mini"><h4>{% include icon.html name="zap" %}REPL workers</h4><p>For metadata and quick changes, a small pool of long-running <code>proton-drive</code> sessions: about <strong>0.2–0.4 s</strong> per command, instead of 2–5 s for a new process each time.</p></div>
     <div class="mini"><h4>{% include icon.html name="terminal" %}One-shot processes</h4><p>For transfers, empty trash and sign-in. Transfers run inside a pseudo-terminal so the CLI prints progress, which the backend reads.</p></div>
@@ -202,7 +202,7 @@ toc:
 
 <section>
   <h2 id="packaging">Packaging <a class="anchor" href="#packaging">#</a></h2>
-  <p>A <code>.deb</code> built with debhelper and dh-python. It depends on <code>python3 (≥ 3.12)</code>, <code>python3-gi</code>, <code>gir1.2-gtk-4.0</code> and <code>gir1.2-adw-1 (≥ 1.6)</code>, all from Ubuntu.</p>
+  <p>A standard <code>.deb</code> whose dependencies all come from Ubuntu: GTK 4, libadwaita 1.6 or newer, and their language bindings.</p>
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Installs</th><th>Path</th></tr></thead>
     <tbody>
@@ -227,7 +227,7 @@ toc:
 <section>
   <h2 id="testing">Testing <a class="anchor" href="#testing">#</a></h2>
   <ul>
-    <li>Unit tests of the core and mirror logic against <code>FakeBackend</code>, an in-memory drive, using saved CLI output with personal data removed.</li>
+    <li>Unit tests of the core and mirror logic against an in-memory backend that behaves like a drive, using saved CLI output with personal data removed.</li>
     <li>Optional integration tests against a real account, confined to a test folder that's deleted afterwards.</li>
     <li>D-Bus smoke tests, and screenshots of the UI rendered in a headless GNOME Shell against the demo drive. The screenshots on this site were made that way.</li>
   </ul>
@@ -235,5 +235,5 @@ toc:
 
 <section>
   <h2 id="future">Plan B: an SDK engine <a class="anchor" href="#future">#</a></h2>
-  <p>If the CLI turns out too slow, keeps breaking across updates, or real-time mirror updates become a must, a long-running helper built on Proton's Drive SDK would be added as a second <code>DriveBackend</code>. It would keep the session alive and subscribe to change events. Nothing above the backend interface would change.</p>
+  <p>If the CLI turns out too slow, keeps breaking across updates, or real-time mirror updates become a must, a long-running helper built on Proton's Drive SDK would be added as a second backend. It would keep the session alive and subscribe to change events. Nothing above the backend interface would change.</p>
 </section>
