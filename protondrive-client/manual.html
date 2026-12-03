@@ -123,13 +123,13 @@ toc:
   <ul>
     <li><strong>Read-only:</strong> to change a file, open it from Proton Drive Client. If a mirror file is changed anyway, the next check puts it back and a notification tells you how to edit it properly.</li>
     <li><strong>Your own changes</strong> reach the mirror within seconds.</li>
-    <li><strong>Changes made elsewhere</strong> (web, phone, other computers) are picked up in two kinds of check:</li>
+    <li><strong>Changes made elsewhere</strong> (web, phone, other computers) are picked up by regular checks:</li>
   </ul>
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Check</th><th>Default</th><th>Finds</th></tr></thead>
     <tbody>
-      <tr><td><strong>Quick check</strong></td><td>every 5 minutes</td><td>new, deleted and resized files</td></tr>
-      <tr><td><strong>Full check</strong></td><td>every 2 hours, at start-up, and on <em>Sync Now</em></td><td>everything, including renames, moves and same-size edits</td></tr>
+      <tr><td><strong>Quick check</strong></td><td>every 5 minutes</td><td>new, deleted and resized files. Each quick check also rechecks the next 10 folders in turn, which catches files edited without changing size.</td></tr>
+      <tr><td><strong>Full check</strong></td><td>every 2 hours, at start-up, and on <em>Sync Now</em></td><td>everything, including renames and moves</td></tr>
     </tbody>
   </table></div>
   <p>A full check takes about a second per mirrored folder. Preferences shows an estimate for the folders you've chosen. Mirroring very large trees makes checks slower, so pick the folders you actually need in other apps.</p>
@@ -144,7 +144,7 @@ toc:
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Page</th><th>Settings</th></tr></thead>
     <tbody>
-      <tr><td><strong>Mirror</strong></td><td>Mirror location, mirrored folders (with an estimated check time), quick and full check intervals, <em>Sync Now</em></td></tr>
+      <tr><td><strong>Mirror</strong></td><td>Mirror location, mirrored folders (with an estimated check time), quick and full check intervals, how many folders each quick check rechecks (with how often each folder ends up rechecked), <em>Sync Now</em></td></tr>
       <tr><td><strong>General</strong></td><td>Number of parallel transfers, an optional purple tint for the header bar</td></tr>
       <tr><td><strong>Account</strong></td><td>Account status</td></tr>
     </tbody>
