@@ -12,7 +12,6 @@ toc:
   - { id: more-computers, t: Adding more computers }
   - { id: accounts, t: Choose the accounts }
   - { id: phone, t: Phone access with Tailscale }
-  - { id: tailscale-notes, t: Keeping it locked down, sub: true }
   - { id: daily, t: Day to day }
   - { id: kids, t: What kids see, sub: true }
   - { id: settings, t: Settings per child }
@@ -46,7 +45,11 @@ toc:
       <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_{{ site.data.apps.guardian.version }}_all.deb \
                  ./guardian-agent_{{ site.data.apps.guardian.version }}_all.deb</pre></div>
     </li>
-    <li><strong>Enroll the computer.</strong> On that computer, open <code>http://guardian.localhost</code>, tap <strong>Enroll device</strong>, and run the command it shows. The code works once, for 15 minutes:
+    <li><strong>Enroll the computer.</strong> On that computer, open <code>http://guardian.localhost</code> in a browser, tap <strong>Enroll device</strong>, and run the command it shows. The code works once, for 15 minutes:
+      <div class="shots">
+        <figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">guardian.localhost</span></div><img src="{{ '/assets/img/guardian/steps/enroll-button.webp' | relative_url }}" width="960" height="245" alt="Guardian home page with no devices yet and the Enroll device button" loading="lazy"></div><figcaption>Tap <strong>Enroll device</strong>…</figcaption></figure>
+        <figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">guardian.localhost/enroll-codes</span></div><img src="{{ '/assets/img/guardian/steps/enroll-code.webp' | relative_url }}" width="960" height="540" alt="Enroll a device: a one-time code and the command to run" loading="lazy"></div><figcaption>…to get a one-time code and the command to run.</figcaption></figure>
+      </div>
       <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent enroll http://guardian.localhost ABCD-EFGH</pre></div>
       Names ending in <code>.localhost</code> always mean “this computer”, so the address works without any setup.
       Within about 15 seconds the computer appears, with its user accounts and installed apps.
@@ -76,6 +79,9 @@ toc:
 <section>
   <h2 id="accounts">Choose the accounts <a class="anchor" href="#accounts">#</a></h2>
   <p>On each computer's page, tap <strong>Manage this account</strong> for each child. Each account starts with sensible defaults, which you can change under <strong>Settings</strong> on their card:</p>
+  <div class="shots">
+    <figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">guardian.localhost/devices/…</span></div><img src="{{ '/assets/img/guardian/steps/manage-account.webp' | relative_url }}" width="960" height="825" alt="A computer's page: the parent's admin account, and Alex and Sam, each with a Manage this account button" loading="lazy"></div><figcaption>A newly enrolled computer. Admin accounts can't be managed.</figcaption></figure>
+  </div>
   <div class="cards-2">
     <div class="mini"><h4>{% include icon.html name="clock" %}2 h / 3 h</h4><p>2 hours a day on weekdays and 3 at weekends, between 07:00 and 20:30.</p></div>
     <div class="mini"><h4>{% include icon.html name="globe" %}Middle filter</h4><p>Blocks adult, gambling, dating, social, chat sites, VPNs, proxies and Tor, with strict YouTube.</p></div>
@@ -87,25 +93,34 @@ toc:
   <h2 id="phone">Phone access with Tailscale <a class="anchor" href="#phone">#</a></h2>
   <p><a href="https://tailscale.com">Tailscale</a> gives your phones private HTTPS access to Guardian without exposing it to the internet. The free personal plan is enough.</p>
   <ol class="steps">
-    <li><strong>Create a tailnet</strong> at <code>login.tailscale.com</code> with the account you want as your parent identity (Google, Apple, Microsoft, GitHub…).</li>
-    <li><strong>Turn on HTTPS.</strong> In the admin console under <em>DNS</em>, turn on <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong>.</li>
+    <li><strong>Create a tailnet</strong> at <code>login.tailscale.com</code> with the account you want as your parent identity (Google, Apple, Microsoft, GitHub…).
+      <div class="shots"><figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">login.tailscale.com</span></div>{% include guardian-steps/ts-signin.html %}</div><figcaption>Sign in with the account you want as your parent identity. <span class="muted">(illustration)</span></figcaption></figure></div></li>
+    <li><strong>Turn on HTTPS.</strong> In the admin console under <em>DNS</em>, turn on <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong>.
+      <div class="shots"><figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">login.tailscale.com/admin/dns</span></div>{% include guardian-steps/ts-dns.html %}</div><figcaption>Turn on MagicDNS (1), then HTTPS Certificates (2). <span class="muted">(illustration)</span></figcaption></figure></div></li>
     <li><strong>Install Tailscale on the machine running the server:</strong>
       <div class="code"><pre><span class="prompt">$ </span>curl -fsSL https://tailscale.com/install.sh | sh</pre></div></li>
     <li><strong>Run Guardian's setup.</strong> It logs the machine in if needed, publishes Guardian at <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>, asks which Tailscale accounts belong to parents, and restarts the server. Run it again to change the parents. <code>--disable</code> undoes it.
       <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div></li>
-    <li><strong>On each parent's phone</strong>, install the Tailscale app and sign in. On iOS, turn on <strong>VPN On Demand</strong> so links open without switching the VPN on first.</li>
-    <li><strong>Install Guardian as an app.</strong> Open the <code>…ts.net</code> address and choose <strong>Share → Add to Home Screen</strong> on an iPhone, or <strong>⋮ → Install app</strong> on Android. Open it from the new icon, tap <strong>Turn on notifications</strong> on the home page, then <strong>Send a test</strong>. Kids' requests and alerts now arrive as notifications. iPhones need iOS 16.4 or later, with the app opened from the Home Screen.</li>
-    <li><strong>A second parent:</strong> invite them in the admin console (<em>Users → Invite users</em>). Then run <code>setup-tailscale</code> again and add their login.</li>
+    <li><strong>Put each parent's phone on the tailnet.</strong> Install the Tailscale app from the App Store or Google Play, sign in with that parent's account, and connect. On an iPhone, also turn on <strong>VPN On Demand</strong> in the Tailscale app's settings, so Guardian and its notifications open without switching Tailscale on first.
+      <div class="shots">
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/ts-app.html %}</div></div><figcaption>Sign in and connect. <span class="muted">(illustration)</span></figcaption></figure>
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/ts-ondemand.html %}</div></div><figcaption>iPhone: turn on VPN On Demand. <span class="muted">(illustration)</span></figcaption></figure>
+      </div></li>
+    <li><strong>Install Guardian as an app.</strong> This is done in the phone's web browser, not an app store. On an iPhone, open the <code>…ts.net</code> address in a browser such as Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. On Android, open it in a browser such as Chrome, tap <strong>⋮</strong>, then <strong>Install app</strong>.
+      <div class="shots">
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/safari-toolbar.html %}</div></div><figcaption>iPhone, in Safari: tap Share… <span class="muted">(illustration)</span></figcaption></figure>
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/safari-share.html %}</div></div><figcaption>…then Add to Home Screen. <span class="muted">(illustration)</span></figcaption></figure>
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/android-install.html %}</div></div><figcaption>Android, in Chrome: ⋮, then Install app. <span class="muted">(illustration)</span></figcaption></figure>
+      </div>
+      Open Guardian from its new icon on the home screen. On its home page, tap <strong>Turn on notifications</strong> and allow them, then tap <strong>Send a test</strong>. Kids' requests and alerts now arrive as notifications. iPhones need iOS 16.4 or later, with Guardian opened from the Home Screen.
+      <div class="shots">
+        <figure class="shot-phone"><div class="frame"><div>{% include guardian-steps/home-icon.html %}</div></div><figcaption>Open Guardian from its icon. <span class="muted">(illustration)</span></figcaption></figure>
+        <figure class="shot-card"><div class="frame"><img src="{{ '/assets/img/guardian/steps/notify-on.webp' | relative_url }}" width="800" height="415" alt="Guardian's Notifications card with the Turn on notifications button" loading="lazy"></div><figcaption>Tap <strong>Turn on notifications</strong>…</figcaption></figure>
+        <figure class="shot-card"><div class="frame"><img src="{{ '/assets/img/guardian/steps/notify-test.webp' | relative_url }}" width="800" height="530" alt="Notifications are on for this phone, with Send a test and Turn off on this phone buttons" loading="lazy"></div><figcaption>…then <strong>Send a test</strong>.</figcaption></figure>
+      </div></li>
+    <li><strong>A second parent:</strong> invite them in the admin console (<em>Users → Invite users</em>). Then run <code>setup-tailscale</code> again and add their login, and set up their phone as above.
+      <div class="shots"><figure class="shot-browser narrow"><div class="frame"><div class="chrome"><i></i><i></i><i></i><span class="url">login.tailscale.com/admin/users</span></div>{% include guardian-steps/ts-invite.html %}</div><figcaption>Invite the second parent. <span class="muted">(illustration)</span></figcaption></figure></div></li>
   </ol>
-
-  <h3 id="tailscale-notes">Keeping it locked down</h3>
-  <ul>
-    <li><strong>The address is private.</strong> Only devices in your tailnet can reach it, and only the logins you chose get in. Everyone else gets a 403.</li>
-    <li><strong>Use the tailnet address everywhere.</strong> After setup, <code>http://guardian.localhost</code> returns 403, even on the server's own machine, because local requests carry no Tailscale identity. The agent is unaffected.</li>
-    <li><strong>Don't add kids' phones or tablets</strong> to the tailnet. The managed computers join it as root, without <code>--operator</code>, so kids can't change its settings.</li>
-    <li><strong>Don't run <code>tailscale up --operator=…</code> on the computers you manage.</strong> Without that option, only root can change Tailscale settings, so a child can't turn on an exit node to tunnel around the filter. If you use exit nodes, don't give the managed computers access to them in the tailnet's access controls.</li>
-    <li><strong>Only <code>tailscale serve</code> can sign parents in.</strong> It reaches the server through a socket that other accounts can't open, and the agent keeps kids' accounts off tailnet addresses, so a child can't pose as a parent from a managed computer.</li>
-  </ul>
 </section>
 
 <section>
