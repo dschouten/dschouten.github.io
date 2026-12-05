@@ -33,16 +33,16 @@ guardian:
     guardian-server: 'Server: the parents'' web page, installed once'
     guardian-agent: 'Agent: on each computer you manage'
   available: true
-  version: 0.2.1
-  tag: guardian-v0.2.1
+  version: 0.2.4
+  tag: guardian-v0.2.4
   files:
-  - name: guardian-server_0.2.1_all.deb
+  - name: guardian-server_0.2.4_all.deb
     package: guardian-server
-    size: 100.5 kB
-    installed_size: 499.7 kB
-    sha256: 0f92348f278bf0e6d9dbc85a020944981242b0234ec9d2a4e1ac46191f293f59
-  - name: guardian-agent_0.2.1_all.deb
+    size: 102.4 kB
+    installed_size: 507.9 kB
+    sha256: fe69307bd6f9fded1c2647c5d0f9914b879ed37456f07fbe563810e087681f34
+  - name: guardian-agent_0.2.4_all.deb
     package: guardian-agent
-    size: 50.7 kB
-    installed_size: 421.9 kB
-    sha256: 8ab70a43a88b936ba1a21a9bd85f4e8ca08972179a7b1c1b6f190831ace64bba
+    size: 53.0 kB
+    installed_size: 409.6 kB
+    sha256: c30cb6215b88bf7177a998fce97913d8d86e85b621c9f6c7fd0c5be745c17412

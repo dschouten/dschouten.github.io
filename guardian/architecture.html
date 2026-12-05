@@ -82,7 +82,7 @@ toc:
 
       <rect x="30" y="338" width="620" height="180" rx="16" class="box-accent"/>
       <text x="50" y="368" class="t">guardian-server</text>
-      <text x="180" y="368" class="t-xs">web app · 127.0.0.1:8470 and a private socket</text>
+      <text x="180" y="368" class="t-xs">web app · guardian.localhost (port 80) · 127.0.0.1:8470 · private socket</text>
       <g>
         <rect x="50" y="384" width="140" height="56" rx="9" class="box"/><text x="62" y="406" class="t" style="font-size:13px">Agent API</text><text x="62" y="425" class="t-xs">enroll, sync</text>
         <rect x="200" y="384" width="140" height="56" rx="9" class="box"/><text x="212" y="406" class="t" style="font-size:13px">Parent web UI</text><text x="212" y="425" class="t-xs">live-updating pages</text>
@@ -172,7 +172,10 @@ toc:
   <p>Blocked names resolve to <code>0.0.0.0</code> / <code>::</code>.</p>
   <ul>
     <li><strong>Changes apply to open connections too.</strong> When a child's rules or homework state change, the agent closes that child's open TCP and QUIC sockets with <code>ss -K</code>, so a browser that cached an address has to look it up again and gets the new answer.</li>
-    <li><strong>Outgoing traffic is locked down</strong> for managed children: DNS-over-TLS (port 853), port 443 to known DoH resolver IPs, and VPN ports are rejected. So is every connection to a tailnet address except DNS, whether or not the child's filter is on: Tailscale identifies a device, not an account, so a child on a computer signed in as a parent would otherwise look like that parent to the server. Chrome and Brave have DoH turned off by policy, and Brave's Tor and VPN features are disabled.</li>
+    <li><strong>Encrypted DNS is blocked</strong> for filtered children: DNS-over-TLS (port 853) and port 443 to known DNS-over-HTTPS resolver addresses are rejected, so lookups can't skip the filter.</li>
+    <li><strong>VPNs, proxies and Tor</strong> are one switch, on in every template. For a child with it on, besides the DNS category: the firewall rejects VPN ports, every running Tor relay (from the Tor Project's public relay list) and known VPN provider networks; known Tor, VPN and proxy programs are closed wherever they run from, even with app control off; and a system policy stops the child adding a VPN, or any new network connection, in Settings. Turning the category off lifts all of it.</li>
+    <li><strong>No browser configuration.</strong> Filtering never depends on browser settings or policies, so it works the same in any browser.</li>
+    <li><strong>The tailnet is off limits:</strong> every managed child is refused every connection to a tailnet address except DNS, whether or not their filter is on: Tailscale identifies a device, not an account, so a child on a computer signed in as a parent would otherwise look like that parent to the server.</li>
     <li><strong>Notices:</strong> a child sees “Website blocked: X (reason)” only for sites they actually went to, not for blocked trackers inside allowed pages, and at most once per site every 5 minutes.</li>
   </ul>
 
@@ -182,8 +185,8 @@ toc:
     <thead><tr><th>Template</th><th>Blocks</th><th>YouTube</th></tr></thead>
     <tbody>
       <tr><td><strong>Little</strong></td><td>Everything except approved sites</td><td>blocked</td></tr>
-      <tr><td><strong>Middle</strong> (≈ 8–12)</td><td>adult, gambling, dating, social, chat, VPN</td><td>strict</td></tr>
-      <tr><td><strong>Teen</strong> (≈ 13–15)</td><td>adult, gambling, dating, VPN</td><td>moderate</td></tr>
+      <tr><td><strong>Middle</strong> (≈ 8–12)</td><td>adult, gambling, dating, social, chat, VPN/proxy/Tor</td><td>strict</td></tr>
+      <tr><td><strong>Teen</strong> (≈ 13–15)</td><td>adult, gambling, dating, VPN/proxy/Tor</td><td>moderate</td></tr>
       <tr><td><em>+ Homework</em></td><td>adds social, video and games while homework is on</td><td></td></tr>
     </tbody>
   </table></div>
@@ -232,10 +235,11 @@ toc:
 
 <section>
   <h2 id="security">Server security <a class="anchor" href="#security">#</a></h2>
+  <p>The server listens in three places, none of them on the network: port 8470 on 127.0.0.1, which agents use; port 80 on the loopback addresses, so its web page is <code>http://guardian.localhost</code> on its own computer (<code>.localhost</code> names always point there, and the agent resolves them itself, so enrolling needs no DNS); and the private socket that <code>tailscale serve</code> forwards to. Port 80 is required: if another program holds it, installation stops with a message naming it, and the remedy is a dedicated server machine. The enroll page offers <code>http://guardian.localhost</code> when opened on the server's own computer, and otherwise the address it was opened on, such as the <code>…ts.net</code> URL.</p>
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Auth mode</th><th>How it works</th></tr></thead>
     <tbody>
-      <tr><td><code>tailscale</code></td><td><code>tailscale serve</code> forwards to the server's Unix socket, which only the server's user and root (Tailscale) can open. The server trusts the <code>Tailscale-User-Login</code> header for the listed parent logins there and nowhere else: the TCP port on 127.0.0.1, which the local agent uses, is open to every account on the machine, so an identity header arriving on it is ignored. <code>setup-tailscale</code> configures it in one step.</td></tr>
+      <tr><td><code>tailscale</code></td><td><code>tailscale serve</code> forwards to the server's Unix socket, which only the server's user and root (Tailscale) can open. The server trusts the <code>Tailscale-User-Login</code> header for the listed parent logins there and nowhere else: the TCP ports on the loopback address (8470, which agents use, and 80, for <code>http://guardian.localhost</code>) are open to every account on the machine, so an identity header arriving on them is ignored. <code>setup-tailscale</code> configures it in one step.</td></tr>
       <tr><td><code>password</code></td><td>scrypt hashes, optional TOTP, signed 30-day cookie (<code>Secure; HttpOnly; SameSite=Lax</code>), and a lockout after 5 failures in 15 minutes, per IP and per account.</td></tr>
     </tbody>
   </table></div>
@@ -247,9 +251,9 @@ toc:
   <ul>
     <li><strong>The firewall stays in place:</strong> the nftables table is rebuilt as a whole in one transaction, so it's never half-applied, and read back afterwards. The agent compares the live rules with that copy every 5 seconds, and the whole table including its address sets every 60 seconds. A deleted or edited table is rebuilt at once and reported. A failed update keeps the old table and is retried every 60 seconds. When the agent stops, the table stays, so kids lose DNS rather than get it unfiltered.</li>
     <li><strong>Bad config lines don't stop the agent:</strong> a mistyped line in a <code>.conf</code> file is skipped, logged and reported to parents, instead of leaving kids without internet.</li>
-    <li><strong>Self-checks every 60 seconds:</strong> a disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing browser policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
-    <li><strong>File permissions:</strong> the agent's code and config are root-only. The only world-readable files are ones children's processes must read: the helper, browser policies, desktop entries and the PAM profile.</li>
-    <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, raw-IP connections and VPN or proxy tools that aren't on the lists or closed as apps, and devices without an agent, such as phones, tablets and consoles.</li>
+    <li><strong>Self-checks every 60 seconds:</strong> a disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing network-settings policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
+    <li><strong>File permissions:</strong> the agent's code and config are root-only. The only world-readable files are ones children's processes must read: the helper, the network-settings policy, desktop entries and the PAM profile.</li>
+    <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, Tor bridges and VPN or proxy services that aren't on the lists, reached by a program that isn't on the program list and isn't run from the home folder, and devices without an agent, such as phones, tablets and consoles.</li>
   </ul>
 </section>
 
@@ -261,7 +265,8 @@ toc:
       <tr><td><code>/var/lib/guardian/</code></td><td>root 0700</td><td>enrollment, state, rules, usage, apps, cached blocklists</td></tr>
       <tr><td><code>/run/guardian/pam.sock</code></td><td>root 0600</td><td>PAM hook ↔ agent</td></tr>
       <tr><td><code>/run/guardian-user/session.sock</code></td><td>0666, peer-checked</td><td>kid helper ↔ agent</td></tr>
-      <tr><td><code>/etc/guardian/agent/*.conf</code></td><td>root 0600, conffiles</td><td>upstream DNS resolvers, tailnet ranges, blocklist sources, DoH IPs, VPN ports, SafeSearch hosts</td></tr>
+      <tr><td><code>/etc/guardian/agent/*.conf</code></td><td>root 0600, conffiles</td><td>upstream DNS resolvers, tailnet ranges, blocklist sources, DoH IPs, VPN ports, VPN/Tor programs, SafeSearch hosts</td></tr>
+      <tr><td><code>/usr/share/polkit-1/rules.d/49-guardian.rules</code></td><td>0644</td><td>children with VPNs blocked can't change network connections</td></tr>
       <tr><td><code>/run/guardian-server/web.sock</code></td><td>guardian-server 0600, folder 0750</td><td><code>tailscale serve</code> ↔ server; the only place a Tailscale identity is trusted</td></tr>
       <tr><td><code>/etc/guardian/server.env</code></td><td>root:guardian-server 0640</td><td>server settings (auth, SMTP, URLs)</td></tr>
       <tr><td><code>/var/lib/guardian-server/guardian.db</code></td><td>guardian-server</td><td>SQLite database, migrated automatically</td></tr>

@@ -80,7 +80,7 @@ description: Guardian handles screen time, app control and per-child internet fi
     </div>
     <div class="features">
       <div class="feature reveal"><div class="ico">{% include icon.html name="clock" %}</div><h3>Screen time</h3><p>A daily budget for each weekday and allowed hours. Warnings at 10, 5 and 1 minute left, a 5-minute grace period to save work, then logout. New logins are refused until you give more time.</p></div>
-      <div class="feature reveal"><div class="ico">{% include icon.html name="globe" %}</div><h3>A filter for each child</h3><p>Category blocklists (adult, gambling, social, chat, video, games, VPN/proxy…), SafeSearch, YouTube Restricted Mode, and age templates. Works in every browser and app.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="globe" %}</div><h3>A filter for each child</h3><p>Category blocklists (adult, gambling, social, chat, video, games, VPNs/proxies/Tor…), SafeSearch, YouTube Restricted Mode, and age templates. Works in every browser and app.</p></div>
       <div class="feature reveal"><div class="ico">{% include icon.html name="apps" %}</div><h3>App control</h3><p>Block apps, set daily app limits, or allow some only outside homework time. Programs run from the home folder or Downloads are closed.</p></div>
       <div class="feature reveal"><div class="ico">{% include icon.html name="book-open" %}</div><h3>Homework mode</h3><p>Distractions off, and the time doesn't count. Start it from your phone, put it on a weekly schedule, or let kids start it themselves.</p></div>
       <div class="feature reveal"><div class="ico">{% include icon.html name="hand" %}</div><h3>Kids can ask</h3><p>For 15, 30 or 60 more minutes, or for a site to be unblocked. You get a notification on your phone (and an email), approve with a tap, and they get an answer straight away.</p></div>
@@ -118,7 +118,8 @@ description: Guardian handles screen time, app control and per-child internet fi
           <li><strong>Admins are never affected.</strong> Only accounts you choose to manage are, and admin accounts can't be managed.</li>
           <li><strong>Logins fail open, the internet fails closed.</strong> If Guardian stops, a child can still log in but has no unfiltered internet.</li>
           <li><strong>Decisions are made on each computer.</strong> A laptop keeps enforcing the last rules it received while it's away from home or offline.</li>
-          <li><strong>Hard to get around:</strong> encrypted DNS, DNS-over-HTTPS and VPN ports are blocked, and open connections are reset when rules change.</li>
+          <li><strong>Hard to get around:</strong> encrypted DNS, VPN ports, Tor relays and known VPN servers are blocked, VPN and proxy programs are closed, kids can't add network connections, and open connections are reset when rules change.</li>
+          <li><strong>No browser settings involved.</strong> Filtering happens in the network, so it works the same in any browser.</li>
         </ul>
       </div>
       <div class="diagram fit" style="margin:0">
@@ -138,9 +139,9 @@ description: Guardian handles screen time, app control and per-child internet fi
           <path d="M222 262L296 216" class="ln" marker-end="url(#g1)"/><path d="M222 275H296" class="ln" marker-end="url(#g1)"/><path d="M222 288L296 334" class="ln" marker-end="url(#g1)"/>
           <rect x="300" y="20" width="200" height="130" rx="12" class="box-ext"/>
           <text x="400" y="48" text-anchor="middle" class="t-sm" style="font-weight:650">Also blocked for kids</text>
-          <text x="400" y="74" text-anchor="middle" class="t-xs">DNS-over-TLS (port 853)</text>
-          <text x="400" y="94" text-anchor="middle" class="t-xs">known DoH resolver IPs</text>
-          <text x="400" y="114" text-anchor="middle" class="t-xs">VPN ports · bypass hosts</text>
+          <text x="400" y="74" text-anchor="middle" class="t-xs">encrypted DNS (DoT, DoH)</text>
+          <text x="400" y="94" text-anchor="middle" class="t-xs">VPN ports · known VPN servers</text>
+          <text x="400" y="114" text-anchor="middle" class="t-xs">Tor relays · VPN programs</text>
           <text x="400" y="134" text-anchor="middle" class="t-xs">the parents' tailnet</text>
         </svg>
       </div>
@@ -191,15 +192,15 @@ description: Guardian handles screen time, app control and per-child internet fi
 
 <section class="band" id="download">
   <div class="wrap">
-    {% capture note %}Install both on the computer that runs the server, and only the agent on each other computer.{% endcapture %}
+    {% capture note %}Install both on the computer that runs the server, and only the agent on each other computer. The server uses its computer's web port (80), so pick one that doesn't run a web server.{% endcapture %}
     {% capture install %}
     {%- assign srv = app.files | where: "package", "guardian-server" | first -%}
     {%- assign agt = app.files | where: "package", "guardian-agent" | first -%}
     <p class="small muted">On the first computer, from the folder you downloaded them to:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ srv.name }} \
                  ./{{ agt.name }}
-<span class="cmt"># open http://127.0.0.1:8470 → Enroll device, then:</span>
-<span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
+<span class="cmt"># open http://guardian.localhost → Enroll device, then:</span>
+<span class="prompt">$ </span>sudo guardian-agent enroll http://guardian.localhost ABCD-EFGH</pre></div>
     <p class="small muted">Then set up phone access with Tailscale in one guided step:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div>
     <p class="small muted">Each further computer needs only <code>{{ agt.name }}</code> and its own enrollment code. To check a download, compare <code>sha256sum</code> with the SHA-256 on the left. The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>

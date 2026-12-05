@@ -33,7 +33,8 @@ toc:
     <li><strong>Ubuntu 26.04 with GNOME</strong> on each computer you want to manage, desktop or laptop. Other Debian-based systems with similar package versions may work.</li>
     <li>A Windows agent is under consideration. For now, Guardian manages Ubuntu computers only.</li>
     <li>Each child has their own <strong>standard</strong> (non-admin) account. Parents' accounts are admins (in the <code>sudo</code> group) and are never managed.</li>
-    <li>Chrome and Brave, if you use them, installed from their <code>.deb</code> repositories (not snaps), so their policies apply.</li>
+    <li><strong>Any browser.</strong> Filtering happens in the network, not in browser settings, so there's nothing to set up in Chrome, Firefox, Brave or any other.</li>
+    <li><strong>The server takes its computer's web port (80)</strong>, on the loopback address only, never the network. That's what gives it the address <code>http://guardian.localhost</code>. If another program, such as a web server, already uses port 80, installing <code>guardian-server</code> fails with a message naming it. Then run the server on a <a href="#deployments">dedicated machine</a> instead. The agent has no such requirement.</li>
   </ul>
 </section>
 
@@ -45,8 +46,9 @@ toc:
       <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_{{ site.data.apps.guardian.version }}_all.deb \
                  ./guardian-agent_{{ site.data.apps.guardian.version }}_all.deb</pre></div>
     </li>
-    <li><strong>Enroll the computer.</strong> Open <code>http://127.0.0.1:8470</code>, tap <strong>Enroll device</strong>, and run the command it shows. The code works once, for 15 minutes:
-      <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
+    <li><strong>Enroll the computer.</strong> On that computer, open <code>http://guardian.localhost</code>, tap <strong>Enroll device</strong>, and run the command it shows. The code works once, for 15 minutes:
+      <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent enroll http://guardian.localhost ABCD-EFGH</pre></div>
+      Names ending in <code>.localhost</code> always mean “this computer”, so the address works without any setup.
       Within about 15 seconds the computer appears, with its user accounts and installed apps.
     </li>
     <li><strong>Choose the accounts to manage</strong> (below), then <strong>set up phone access</strong>.</li>
@@ -76,7 +78,7 @@ toc:
   <p>On each computer's page, tap <strong>Manage this account</strong> for each child. Each account starts with sensible defaults, which you can change under <strong>Settings</strong> on their card:</p>
   <div class="cards-2">
     <div class="mini"><h4>{% include icon.html name="clock" %}2 h / 3 h</h4><p>2 hours a day on weekdays and 3 at weekends, between 07:00 and 20:30.</p></div>
-    <div class="mini"><h4>{% include icon.html name="globe" %}Middle filter</h4><p>Blocks adult, gambling, dating, social, chat and VPN sites, with strict YouTube.</p></div>
+    <div class="mini"><h4>{% include icon.html name="globe" %}Middle filter</h4><p>Blocks adult, gambling, dating, social, chat sites, VPNs, proxies and Tor, with strict YouTube.</p></div>
     <div class="mini"><h4>{% include icon.html name="apps" %}App rules</h4><p>Programs run from the home folder are closed, and games close during homework.</p></div>
   </div>
 </section>
@@ -99,7 +101,7 @@ toc:
   <h3 id="tailscale-notes">Keeping it locked down</h3>
   <ul>
     <li><strong>The address is private.</strong> Only devices in your tailnet can reach it, and only the logins you chose get in. Everyone else gets a 403.</li>
-    <li><strong>Use the tailnet address everywhere.</strong> After setup, <code>http://127.0.0.1:8470</code> returns 403, even on the server's own machine, because local requests carry no Tailscale identity. The agent is unaffected.</li>
+    <li><strong>Use the tailnet address everywhere.</strong> After setup, <code>http://guardian.localhost</code> returns 403, even on the server's own machine, because local requests carry no Tailscale identity. The agent is unaffected.</li>
     <li><strong>Don't add kids' phones or tablets</strong> to the tailnet. The managed computers join it as root, without <code>--operator</code>, so kids can't change its settings.</li>
     <li><strong>Don't run <code>tailscale up --operator=…</code> on the computers you manage.</strong> Without that option, only root can change Tailscale settings, so a child can't turn on an exit node to tunnel around the filter. If you use exit nodes, don't give the managed computers access to them in the tailnet's access controls.</li>
     <li><strong>Only <code>tailscale serve</code> can sign parents in.</strong> It reaches the server through a socket that other accounts can't open, and the agent keeps kids' accounts off tailnet addresses, so a child can't pose as a parent from a managed computer.</li>
@@ -166,7 +168,7 @@ GUARDIAN_SUMMARY_HOUR=20</pre></div>
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Setup</th><th>Server runs on</th><th>Parents reach it via</th><th>Parent login</th></tr></thead>
     <tbody>
-      <tr><td><strong>Simplest</strong></td><td>one of the family computers</td><td>Tailscale</td><td>Tailscale identity</td></tr>
+      <tr><td><strong>Simplest</strong></td><td>one of the family computers, if it doesn't run a web server</td><td>Tailscale</td><td>Tailscale identity</td></tr>
       <tr><td><strong>Home server</strong></td><td>a Pi, NAS or spare PC</td><td>Tailscale</td><td>Tailscale identity</td></tr>
       <tr><td><strong>Cloud, private</strong></td><td>a small cloud VM on your tailnet</td><td>Tailscale</td><td>Tailscale identity</td></tr>
       <tr><td><strong>Cloud, public</strong></td><td>a VM behind HTTPS</td><td>the internet</td><td>password + authenticator code</td></tr>
@@ -174,7 +176,7 @@ GUARDIAN_SUMMARY_HOUR=20</pre></div>
   </table></div>
   <p>With the server on another machine, install <code>guardian-server</code> and Tailscale there and run <code>setup-tailscale</code> on it. Put each managed computer on the tailnet too (<code>sudo tailscale up</code>, without <code>--operator</code>), and point its agent at the new server. It keeps its device token:</p>
   <div class="code"><pre><span class="prompt">$ </span>sudo guardian-agent set-server https://&lt;box&gt;.&lt;tailnet&gt;.ts.net</pre></div>
-  <p class="small muted">The public option uses password logins with an authenticator app (<code>guardian-server add-parent you@example.com --totp</code>), rate-limited sign-in, and a reverse proxy such as Caddy for HTTPS. Use it only if Tailscale isn't possible on your phones. <code>guardian-server backup &lt;file&gt;</code> makes a consistent copy of the database while the server runs.</p>
+  <p class="small muted">The public option uses password logins with an authenticator app (<code>guardian-server add-parent you@example.com --totp</code>), rate-limited sign-in, and a reverse proxy such as Caddy for HTTPS. Use it only if Tailscale isn't possible on your phones. Since Caddy needs port 80 there, set <code>GUARDIAN_LOCAL_PORT=</code> (empty) in <code>/etc/guardian/server.env</code> first; it's the only setup where that's allowed. <code>guardian-server backup &lt;file&gt;</code> makes a consistent copy of the database while the server runs.</p>
 </section>
 
 <section>
@@ -194,6 +196,7 @@ GUARDIAN_SUMMARY_HOUR=20</pre></div>
     <thead><tr><th>Symptom</th><th>Check</th></tr></thead>
     <tbody>
       <tr><td>A computer isn't updating</td><td><code>journalctl -u guardian-agent -n 50</code>. The card shows “updated … ago”.</td></tr>
+      <tr><td>Installing <code>guardian-server</code> fails: port 80 in use</td><td>Another program, usually a web server, has the web port the server needs. Run the server on a <a href="#deployments">dedicated machine</a>, or free the port and run <code>sudo dpkg --configure -a</code>.</td></tr>
       <tr><td>The web page gives 403</td><td>Use the <code>…ts.net</code> address, from a device signed in as one of the parents you listed. Run <code>sudo guardian-server setup-tailscale</code> to change them.</td></tr>
       <tr><td>A child has no internet</td><td>Is the agent running? <code>systemctl status guardian-agent</code>. The filter fails closed when it's down.</td></tr>
       <tr><td>A site a child needs is blocked</td><td>Tap <strong>Allow</strong> under “Recently blocked”, or add it in Settings → Internet filter.</td></tr>
