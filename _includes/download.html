@@ -1,21 +1,28 @@
 {%- assign app = site.data.apps[include.app] -%}
-{%- capture url %}https://github.com/{{ site.downloads_repo }}/releases/download/{{ app.tag }}/{{ app.file }}{% endcapture -%}
+{%- capture base %}https://github.com/{{ site.downloads_repo }}/releases/download/{{ app.tag }}/{% endcapture -%}
 <div class="download reveal">
   <div class="pane">
     <span class="eyebrow">Download</span>
     <h2>{{ app.name }} {% if app.available %}{{ app.version }}{% endif %}</h2>
     {%- if app.available %}
-    <p class="muted">One <code>.deb</code> package for {{ app.requires }}. {{ include.note }}</p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href="{{ url }}">{% include icon.html name="download" stroke=2.2 %}Download .deb</a>
-      <a class="btn btn-ghost" href="https://github.com/{{ site.downloads_repo }}/releases?q={{ app.slug }}&expanded=true">All releases</a>
+    <p class="muted">{% if app.files.size > 1 %}{% assign words = "Zero,One,Two,Three,Four" | split: "," %}{{ words[app.files.size] | default: app.files.size }} <code>.deb</code> packages{% else %}One <code>.deb</code> package{% endif %} for {{ app.requires }}. {{ include.note }}</p>
+    <div class="dl-files">
+      {%- for f in app.files %}
+      <div class="dl-file">
+        <div class="dl-meta">
+          {%- if app.files.size > 1 %}<strong>{{ app.packages[f.package] | default: f.package }}</strong>{% endif %}
+          <code>{{ f.name }}</code>
+          <span class="small muted">{{ f.size }} · installed {{ f.installed_size }}</span>
+        </div>
+        <a class="btn btn-primary" href="{{ base }}{{ f.name }}">{% include icon.html name="download" stroke=2.2 %}{% if app.files.size > 1 %}{{ f.package | remove: app.slug | remove_first: '-' | capitalize }}{% else %}Download .deb{% endif %}</a>
+        <div class="dl-sha small"><span class="muted">SHA-256</span> <code>{{ f.sha256 }}</code></div>
+      </div>
+      {%- endfor %}
     </div>
     <dl>
-      <dt>File</dt><dd><code>{{ app.file }}</code></dd>
-      <dt>Size</dt><dd>{{ app.size }} (installed: {{ app.installed_size }})</dd>
       <dt>Architecture</dt><dd>{{ app.arch }}</dd>
-      <dt>License</dt><dd>{{ app.license }}</dd>
-      <dt>SHA-256</dt><dd><code>{{ app.sha256 }}</code></dd>
+      {%- if app.license %}<dt>License</dt><dd>{{ app.license }}</dd>{% endif %}
+      <dt>Releases</dt><dd><a href="https://github.com/{{ site.downloads_repo }}/releases?q={{ app.slug }}&amp;expanded=true">All versions on GitHub</a></dd>
     </dl>
     {%- else %}
     <p class="muted">For {{ app.requires }}.</p>
@@ -24,15 +31,16 @@
   </div>
   <div class="pane">
     <h3>Install</h3>
-    {%- if app.available %}
-    <p class="small muted">From the folder you downloaded it to:</p>
-    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ app.file }}</pre></div>
-    <p class="small muted">To check the download, compare the output of this with the SHA-256 on the left:</p>
-    <div class="code"><pre><span class="prompt">$ </span>sha256sum {{ app.file }}</pre></div>
-    <p class="small muted">Upgrading is the same command with the newer file. To remove it:</p>
-    <div class="code"><pre><span class="prompt">$ </span>sudo apt remove {{ app.slug }}</pre></div>
-    {%- else %}
+    {%- if include.install %}
     {{ include.install }}
+    {%- elsif app.available %}
+    {%- assign f = app.files[0] %}
+    <p class="small muted">From the folder you downloaded it to:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ f.name }}</pre></div>
+    <p class="small muted">To check the download, compare the output of this with the SHA-256 on the left:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sha256sum {{ f.name }}</pre></div>
+    <p class="small muted">Upgrading is the same command with the newer file. To remove it:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo apt remove {{ f.package }}</pre></div>
     {%- endif %}
   </div>
 </div>

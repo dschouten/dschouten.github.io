@@ -1,54 +1,70 @@
 #!/usr/bin/env bash
-# Publish a .deb as a GitHub release of this repository and point the site at it.
+# Publish one app's .deb packages as a GitHub release of this repository and
+# point the site at them.
 #
-#   scripts/publish-deb.sh pdc /path/to/protondrive-client_0.1.2_amd64.deb
+#   scripts/publish-deb.sh pdc      ~/Code/protondrive-client/build/deb/protondrive-client_X.Y.Z_amd64.deb
+#   scripts/publish-deb.sh guardian guardian-server_X.Y.Z_all.deb guardian-agent_X.Y.Z_all.deb
 #
-# Creates release <slug>-v<version> with the .deb attached, then updates the
-# app's entry in _data/apps.yml (version, tag, file, size, installed size,
-# sha256, available: true). Review the diff, commit and push to update the site.
+# All packages must have the same version. Creates (or updates) the release
+# <slug>-v<version> with the files attached, then rewrites the app's entry in
+# _data/apps.yml (available, version, tag, files). Review, commit and push.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-key="${1:?usage: $0 <app key in _data/apps.yml> <file.deb>}"
-deb="${2:?usage: $0 <app key in _data/apps.yml> <file.deb>}"
-[ -f "$deb" ] || { echo "no such file: $deb" >&2; exit 1; }
+key="${1:?usage: $0 <app key in _data/apps.yml> <file.deb>...}"; shift
+[ $# -ge 1 ] || { echo "usage: $0 <app key> <file.deb>..." >&2; exit 1; }
+for deb in "$@"; do [ -f "$deb" ] || { echo "no such file: $deb" >&2; exit 1; }; done
 
-pkg=$(dpkg-deb -f "$deb" Package)
-version=$(dpkg-deb -f "$deb" Version)
-file=$(basename "$deb")
-tag="$pkg-v$version"
-sha=$(sha256sum "$deb" | cut -d' ' -f1)
-size=$(numfmt --to=si --suffix=B --format=%.1f "$(stat -c %s "$deb")" | sed 's/\([0-9]\)\([A-Z]\)/\1 \2/')
-inst=$(numfmt --to=si --suffix=B --format=%.1f "$(( $(dpkg-deb -f "$deb" Installed-Size) * 1024 ))" | sed 's/\([0-9]\)\([A-Z]\)/\1 \2/')
 repo=$(sed -n 's/^downloads_repo: *//p' _config.yml)
+slug=$(python3 -c 'import sys,yaml; print(yaml.safe_load(open("_data/apps.yml"))[sys.argv[1]]["slug"])' "$key")
 
-grep -q "^$key:" _data/apps.yml || { echo "no '$key:' entry in _data/apps.yml" >&2; exit 1; }
+version=""
+for deb in "$@"; do
+  v=$(dpkg-deb -f "$deb" Version)
+  [ -z "$version" ] || [ "$v" = "$version" ] || { echo "version mismatch: $deb is $v, expected $version" >&2; exit 1; }
+  version=$v
+done
+tag="$slug-v$version"
 
-echo "Package $pkg $version → release $tag on $repo"
+echo "Publishing $# package(s), version $version → release $tag on $repo"
 if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
-  gh release upload "$tag" "$deb" -R "$repo" --clobber
+  gh release upload "$tag" "$@" -R "$repo" --clobber
 else
-  notes="$pkg $version"$'\n\n'"SHA-256: \`$sha\`"
-  gh release create "$tag" "$deb" -R "$repo" --title "$pkg $version" --notes "$notes"
+  notes="$slug $version"$'\n'
+  for deb in "$@"; do notes+=$'\n'"- \`$(basename "$deb")\`  SHA-256 \`$(sha256sum "$deb" | cut -d' ' -f1)\`"; done
+  gh release create "$tag" "$@" -R "$repo" --title "$slug $version" --notes "$notes"
 fi
 
-python3 - "$key" "$version" "$tag" "$file" "$size" "$inst" "$sha" <<'PY'
-import re, sys
-key, version, tag, file, size, inst, sha = sys.argv[1:]
+python3 - "$key" "$version" "$tag" "$@" <<'PY'
+import hashlib, os, subprocess, sys, yaml
+key, version, tag, *debs = sys.argv[1:]
 path = "_data/apps.yml"
-text = open(path).read()
-start = re.search(rf"^{re.escape(key)}:\n", text, re.M).end()
-nxt = re.search(r"^\S", text[start:], re.M)
-end = start + nxt.start() if nxt else len(text)
-block = text[start:end]
-for field, value in [("available", "true"), ("version", version), ("tag", tag), ("file", file),
-                     ("size", size), ("installed_size", inst), ("sha256", sha)]:
-    pat = rf"^(  {field}:).*$"
-    if re.search(pat, block, re.M):
-        block = re.sub(pat, rf"\g<1> {value}", block, count=1, flags=re.M)
-    else:
-        block = block.rstrip("\n") + f"\n  {field}: {value}\n"
-open(path, "w").write(text[:start] + block + text[end:])
+header = "".join(l for l in open(path) if l.startswith("#"))
+data = yaml.safe_load(open(path))
+
+def si(n):
+    for unit in ("B", "kB", "MB", "GB"):
+        if n < 1000 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1000
+
+files = []
+for deb in debs:
+    field = lambda f: subprocess.check_output(["dpkg-deb", "-f", deb, f], text=True).strip()
+    files.append({
+        "name": os.path.basename(deb),
+        "package": field("Package"),
+        "size": si(os.path.getsize(deb)),
+        "installed_size": si(int(field("Installed-Size")) * 1024),
+        "sha256": hashlib.sha256(open(deb, "rb").read()).hexdigest(),
+    })
+app = data[key]
+for old in ("file", "size", "installed_size", "sha256"):
+    app.pop(old, None)
+app.update(available=True, version=version, tag=tag, files=files)
+with open(path, "w") as out:
+    out.write(header)
+    yaml.safe_dump(data, out, sort_keys=False, allow_unicode=True, width=1000)
 PY
 git --no-pager diff --stat -- _data/apps.yml || true
 echo "Updated _data/apps.yml. Commit and push to publish the new links."

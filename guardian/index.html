@@ -11,19 +11,19 @@ description: Guardian handles screen time, app control and per-child internet fi
     <div>
       <div class="app-id">
         <img src="{{ app.icon | relative_url }}" alt="">
-        <span class="chip chip-soon"><span class="dot"></span>In testing · coming soon</span>
+        <span class="chip chip-ok"><span class="dot"></span>Version {{ app.version }}</span>
       </div>
       <h1>Screen time and safe browsing for every family computer.</h1>
       <p class="lede">Guardian manages each child's account on your family's Ubuntu computers, from a shared machine in the kitchen to each child's own laptop: daily time limits, a separate internet filter for each child, and app rules. One server looks after them all, you run it from your phone, and kids can ask for more time with one tap.</p>
       <div class="btn-row" style="margin-top:1.8rem">
-        <a class="btn btn-primary" href="{{ '/guardian/manual/' | relative_url }}">{% include icon.html name="book" stroke=2.2 %}Read the manual</a>
-        <a class="btn btn-ghost" href="{{ '/guardian/architecture/' | relative_url }}">{% include icon.html name="layers" %}How it works</a>
+        <a class="btn btn-primary" href="#download">{% include icon.html name="download" stroke=2.2 %}Download for Ubuntu</a>
+        <a class="btn btn-ghost" href="{{ '/guardian/manual/' | relative_url }}">{% include icon.html name="book" %}Read the manual</a>
       </div>
       <div class="meta">
         <span>{% include icon.html name="package" %}Two .deb packages</span>
         <span>{% include icon.html name="terminal" %}Ubuntu 26.04</span>
         <span>{% include icon.html name="server" %}One server, many computers</span>
-        <span>{% include icon.html name="phone" %}Phone-friendly web UI</span>
+        <span>{% include icon.html name="phone" %}Phone app with notifications</span>
       </div>
     </div>
     <div class="phones">
@@ -83,8 +83,8 @@ description: Guardian handles screen time, app control and per-child internet fi
       <div class="feature reveal"><div class="ico">{% include icon.html name="globe" %}</div><h3>A filter for each child</h3><p>Category blocklists (adult, gambling, social, chat, video, games, VPN/proxy…), SafeSearch, YouTube Restricted Mode, and age templates. Works in every browser and app.</p></div>
       <div class="feature reveal"><div class="ico">{% include icon.html name="apps" %}</div><h3>App control</h3><p>Block apps, set daily app limits, or allow some only outside homework time. Programs run from the home folder or Downloads are closed.</p></div>
       <div class="feature reveal"><div class="ico">{% include icon.html name="book-open" %}</div><h3>Homework mode</h3><p>Distractions off, and the time doesn't count. Start it from your phone, put it on a weekly schedule, or let kids start it themselves.</p></div>
-      <div class="feature reveal"><div class="ico">{% include icon.html name="hand" %}</div><h3>Kids can ask</h3><p>For 15, 30 or 60 more minutes, or for a site to be unblocked. You approve from an email link or the web page, and they get an answer straight away.</p></div>
-      <div class="feature reveal"><div class="ico">{% include icon.html name="chart" %}</div><h3>For parents</h3><p>Live usage, apps used today, recently blocked sites with a one-tap <em>Allow</em>, a 14-day report, email alerts and a daily summary.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="hand" %}</div><h3>Kids can ask</h3><p>For 15, 30 or 60 more minutes, or for a site to be unblocked. You get a notification on your phone (and an email), approve with a tap, and they get an answer straight away.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="chart" %}</div><h3>For parents</h3><p>Live usage, apps used today, recently blocked sites with a one-tap <em>Allow</em>, a 14-day report, alerts by notification and email, and a daily summary.</p></div>
     </div>
   </div>
 </section>
@@ -99,6 +99,7 @@ description: Guardian handles screen time, app control and per-child internet fi
         <ul class="checks">
           <li><strong>+15 / 30 / 60 min</strong>, <strong>−15 min</strong>, <strong>Homework 60 / 90 min</strong>, <strong>Log out now</strong></li>
           <li><strong>Send a message</strong> that pops up on their screen</li>
+          <li><strong>Installs as an app</strong> on iPhone and Android, with notifications for requests and alerts</li>
           <li><strong>Private access from anywhere</strong> through <a href="https://tailscale.com">Tailscale</a>, with nothing exposed to the internet</li>
         </ul>
       </div>
@@ -140,7 +141,7 @@ description: Guardian handles screen time, app control and per-child internet fi
           <text x="400" y="74" text-anchor="middle" class="t-xs">DNS-over-TLS (port 853)</text>
           <text x="400" y="94" text-anchor="middle" class="t-xs">known DoH resolver IPs</text>
           <text x="400" y="114" text-anchor="middle" class="t-xs">VPN ports · bypass hosts</text>
-          <text x="400" y="134" text-anchor="middle" class="t-xs">browser DoH turned off</text>
+          <text x="400" y="134" text-anchor="middle" class="t-xs">the parents' tailnet</text>
         </svg>
       </div>
     </div>
@@ -190,15 +191,19 @@ description: Guardian handles screen time, app control and per-child internet fi
 
 <section class="band" id="download">
   <div class="wrap">
-    {% capture soon %}<strong>Not published yet.</strong> Guardian works and is in testing. The packages will be published here once setting up phone access (Tailscale) is automated, so installing it is a single, guided step. Meanwhile, the <a href="{{ '/guardian/manual/' | relative_url }}">manual</a> and <a href="{{ '/guardian/architecture/' | relative_url }}">architecture</a> describe how it works today.{% endcapture %}
+    {% capture note %}Install both on the computer that runs the server, and only the agent on each other computer.{% endcapture %}
     {% capture install %}
-    <p class="small muted">Once released, installing is two packages and one enrollment command:</p>
-    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_*_all.deb ./guardian-agent_*_all.deb
+    {%- assign srv = app.files | where: "package", "guardian-server" | first -%}
+    {%- assign agt = app.files | where: "package", "guardian-agent" | first -%}
+    <p class="small muted">On the first computer, from the folder you downloaded them to:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ srv.name }} \
+                 ./{{ agt.name }}
 <span class="cmt"># open http://127.0.0.1:8470 → Enroll device, then:</span>
 <span class="prompt">$ </span>sudo guardian-agent enroll http://127.0.0.1:8470 ABCD-EFGH</pre></div>
-    <p class="small muted">Each further computer needs only <code>guardian-agent</code> and its own enrollment code.</p>
-    <p class="small muted">The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
+    <p class="small muted">Then set up phone access with Tailscale in one guided step:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div>
+    <p class="small muted">Each further computer needs only <code>{{ agt.name }}</code> and its own enrollment code. To check a download, compare <code>sha256sum</code> with the SHA-256 on the left. The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
     {% endcapture %}
-    {% include download.html app="guardian" soon=soon install=install %}
+    {% include download.html app="guardian" note=note install=install %}
   </div>
 </section>

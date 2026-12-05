@@ -409,7 +409,7 @@ section.alt .feature { background: var(--bg); }
 
 /* download box */
 .download {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 0;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0;
   border-radius: 22px; overflow: hidden;
   border: 1px solid var(--line); background: var(--bg-elev); box-shadow: var(--shadow);
 }
@@ -419,6 +419,18 @@ section.alt .feature { background: var(--bg); }
 .download dt { color: var(--text-3); }
 .download dd { margin: 0; overflow-wrap: anywhere; }
 .download dd code { white-space: normal; word-break: break-all; font-size: 0.8em; }
+.dl-files { display: grid; gap: 0.8rem; margin-top: 1.3rem; }
+.dl-file {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.6rem 1rem; align-items: center;
+  padding: 1rem 1.1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--bg);
+}
+.dl-meta { display: grid; gap: 0.15rem; min-width: 0; }
+.dl-meta strong { font-size: 0.95rem; }
+.dl-meta code { justify-self: start; font-size: 0.8em; }
+.dl-file .btn { padding: 0.6rem 1rem; font-size: 0.92rem; }
+.dl-sha { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.dl-sha code { font-size: 0.78em; word-break: break-all; }
+@media (max-width: 640px) { .dl-file { grid-template-columns: 1fr; } .dl-file .btn { justify-self: start; } }
 .soon-box {
   padding: 1.1rem 1.25rem; border-radius: 12px; margin-top: 1.2rem;
   background: color-mix(in srgb, var(--warn) 8%, transparent);
@@ -596,6 +608,7 @@ figcaption { color: var(--text-3); font-size: 0.86rem; margin-top: 0.7rem; text-
   .hero-shot .window.back { display: none; }
   .hero-shot { margin-bottom: 0; padding-bottom: 3rem; }
   .download .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+  .download { grid-template-columns: minmax(0, 1fr); }
   .doc { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .toc { position: static; max-height: none; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); }
   .phones { height: 480px; }

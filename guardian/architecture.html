@@ -28,7 +28,7 @@ toc:
     <thead><tr><th>Package</th><th>Runs on</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td><code>guardian-agent</code></td><td>each managed Ubuntu computer (desktop or laptop), as root</td><td>Screen time, the login check, a DNS filter for each child, app control, the kid helper app, sync</td></tr>
-      <tr><td><code>guardian-server</code></td><td>one of those computers, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, email, reports, SQLite</td></tr>
+      <tr><td><code>guardian-server</code></td><td>one of those computers, a home server or a cloud VM, as its own user</td><td>The parent web page, the agent API, notifications and email, reports, SQLite</td></tr>
     </tbody>
   </table></div>
   <p>Both are <code>Architecture: all</code> packages that depend only on software from Ubuntu's own archive. Nothing else is downloaded at install time, and security updates come through apt.</p>
@@ -58,7 +58,7 @@ toc:
         <rect x="50" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
         <text x="62" y="198" class="t-inv" style="font-size:13px">App control</text><text x="62" y="218" class="t-inv-sm" style="font-size:11px">identify + close</text>
         <rect x="200" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
-        <text x="212" y="198" class="t-inv" style="font-size:13px">Self-checks</text><text x="212" y="218" class="t-inv-sm" style="font-size:11px">every 60 s</text>
+        <text x="212" y="198" class="t-inv" style="font-size:13px">Self-checks</text><text x="212" y="218" class="t-inv-sm" style="font-size:11px">every 5 s / 60 s</text>
         <rect x="350" y="174" width="140" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
         <text x="362" y="198" class="t-inv" style="font-size:13px">Helper link</text><text x="362" y="218" class="t-inv-sm" style="font-size:11px">socket for the kid app</text>
         <rect x="500" y="174" width="132" height="62" rx="9" fill="rgb(255 255 255 / .14)"/>
@@ -82,20 +82,20 @@ toc:
 
       <rect x="30" y="338" width="620" height="180" rx="16" class="box-accent"/>
       <text x="50" y="368" class="t">guardian-server</text>
-      <text x="180" y="368" class="t-xs">web app · 127.0.0.1:8470</text>
+      <text x="180" y="368" class="t-xs">web app · 127.0.0.1:8470 and a private socket</text>
       <g>
         <rect x="50" y="384" width="140" height="56" rx="9" class="box"/><text x="62" y="406" class="t" style="font-size:13px">Agent API</text><text x="62" y="425" class="t-xs">enroll, sync</text>
         <rect x="200" y="384" width="140" height="56" rx="9" class="box"/><text x="212" y="406" class="t" style="font-size:13px">Parent web UI</text><text x="212" y="425" class="t-xs">live-updating pages</text>
         <rect x="350" y="384" width="140" height="56" rx="9" class="box"/><text x="362" y="406" class="t" style="font-size:13px">Requests</text><text x="362" y="425" class="t-xs">requests, alerts</text>
         <rect x="500" y="384" width="132" height="56" rx="9" class="box"/><text x="512" y="406" class="t" style="font-size:13px">Sign-in</text><text x="512" y="425" class="t-xs">tailscale | password</text>
-        <rect x="50" y="450" width="140" height="56" rx="9" class="box"/><text x="62" y="472" class="t" style="font-size:13px">Email</text><text x="62" y="491" class="t-xs">email, signed links</text>
+        <rect x="50" y="450" width="140" height="56" rx="9" class="box"/><text x="62" y="472" class="t" style="font-size:13px">Notifications</text><text x="62" y="491" class="t-xs">push, email</text>
         <rect x="200" y="450" width="140" height="56" rx="9" class="box"/><text x="212" y="472" class="t" style="font-size:13px">Scheduled jobs</text><text x="212" y="491" class="t-xs">alerts, daily summary</text>
         <rect x="350" y="450" width="282" height="56" rx="9" class="box"/><text x="362" y="472" class="t" style="font-size:13px">SQLite database</text><text x="362" y="491" class="t-xs">devices, rules, usage, requests</text>
       </g>
 
       <rect x="740" y="380" width="190" height="96" rx="14" class="box-ext"/>
       <text x="835" y="420" text-anchor="middle" class="t">Parents' phones</text>
-      <text x="835" y="442" text-anchor="middle" class="t-xs">browser, added to home screen</text>
+      <text x="835" y="442" text-anchor="middle" class="t-xs">installed app, notifications</text>
       <path d="M736 428H654" class="ln-dash" marker-end="url(#b1)" marker-start="url(#b1)"/>
       <text x="695" y="418" text-anchor="middle" class="t-xs">tailscale</text>
       <text x="695" y="448" text-anchor="middle" class="t-xs">serve</text>
@@ -167,12 +167,12 @@ toc:
     <li><span class="n">7</span><span>YouTube: blocked, or Restricted Mode via CNAME</span><span class="r rewrite">rewritten</span></li>
     <li><span class="n">8</span><span>Blocked categories</span><span class="r block">blocked</span></li>
     <li><span class="n">9</span><span>SafeSearch for search engines</span><span class="r rewrite">rewritten</span></li>
-    <li><span class="n">10</span><span>Everything else goes to Cloudflare for Families (adult + malware), with a small cache</span><span class="r allow">forwarded</span></li>
+    <li><span class="n">10</span><span>Everything else goes to the resolvers in <code>upstream-dns.conf</code> (by default Cloudflare for Families: adult + malware), with a small cache. With none configured, lookups fail and parents get an alert</span><span class="r allow">forwarded</span></li>
   </ol>
   <p>Blocked names resolve to <code>0.0.0.0</code> / <code>::</code>.</p>
   <ul>
     <li><strong>Changes apply to open connections too.</strong> When a child's rules or homework state change, the agent closes that child's open TCP and QUIC sockets with <code>ss -K</code>, so a browser that cached an address has to look it up again and gets the new answer.</li>
-    <li><strong>Outgoing traffic is locked down</strong> for managed children: DNS-over-TLS (port 853), port 443 to known DoH resolver IPs, and VPN ports are rejected. Chrome and Brave have DoH turned off by policy, and Brave's Tor and VPN features are disabled.</li>
+    <li><strong>Outgoing traffic is locked down</strong> for managed children: DNS-over-TLS (port 853), port 443 to known DoH resolver IPs, and VPN ports are rejected. So is every connection to a tailnet address except DNS, whether or not the child's filter is on: Tailscale identifies a device, not an account, so a child on a computer signed in as a parent would otherwise look like that parent to the server. Chrome and Brave have DoH turned off by policy, and Brave's Tor and VPN features are disabled.</li>
     <li><strong>Notices:</strong> a child sees “Website blocked: X (reason)” only for sites they actually went to, not for blocked trackers inside allowed pages, and at most once per site every 5 minutes.</li>
   </ul>
 
@@ -204,11 +204,11 @@ toc:
   <h2 id="helper">Kid helper and requests <a class="anchor" href="#helper">#</a></h2>
   <p><code>guardian-session</code> is a small GTK 4 app that runs as the child. It starts automatically at login and also appears as “Guardian” in the app grid. It connects to the agent's socket, and the agent identifies the child with <code>SO_PEERCRED</code>, so a helper can act only for its own account. If a child's session has no helper after 45 seconds, the agent starts one through the child's systemd user manager.</p>
   <div class="diagram">
-    <svg viewBox="0 0 860 200" role="img" aria-label="Request flow: the child asks in the helper, the agent sends it at once, the server stores it and emails parents, a parent approves, and the result returns to the agent and the child.">
+    <svg viewBox="0 0 860 200" role="img" aria-label="Request flow: the child asks in the helper, the agent sends it at once, the server stores it and notifies parents, a parent approves, and the result returns to the agent and the child.">
       <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
       <rect x="10" y="40" width="150" height="70" rx="12" class="box"/><text x="85" y="70" text-anchor="middle" class="t">Child asks</text><text x="85" y="90" text-anchor="middle" class="t-xs">+30 min, or a site</text>
       <rect x="185" y="40" width="150" height="70" rx="12" class="box-solid"/><text x="260" y="70" text-anchor="middle" class="t-inv">Agent</text><text x="260" y="90" text-anchor="middle" class="t-inv-sm">syncs at once</text>
-      <rect x="360" y="40" width="150" height="70" rx="12" class="box-accent"/><text x="435" y="70" text-anchor="middle" class="t">Server</text><text x="435" y="90" text-anchor="middle" class="t-xs">stores, emails</text>
+      <rect x="360" y="40" width="150" height="70" rx="12" class="box-accent"/><text x="435" y="70" text-anchor="middle" class="t">Server</text><text x="435" y="90" text-anchor="middle" class="t-xs">stores, notifies</text>
       <rect x="535" y="40" width="150" height="70" rx="12" class="box-ext"/><text x="610" y="70" text-anchor="middle" class="t">Parent</text><text x="610" y="90" text-anchor="middle" class="t-xs">taps approve</text>
       <rect x="710" y="40" width="140" height="70" rx="12" class="box"/><text x="780" y="70" text-anchor="middle" class="t">Granted</text><text x="780" y="90" text-anchor="middle" class="t-xs">bonus or allow entry</text>
       <path d="M162 75H181" class="ln" marker-end="url(#r1)"/><path d="M337 75H356" class="ln" marker-end="url(#r1)"/><path d="M512 75H531" class="ln" marker-end="url(#r1)"/><path d="M687 75H706" class="ln" marker-end="url(#r1)"/>
@@ -218,7 +218,8 @@ toc:
   </div>
   <ul>
     <li><strong>Limits:</strong> one pending request of each kind, a 10-minute cooldown after a decline, and the same request can be repeated after 3 hours unanswered. The first parent to answer wins.</li>
-    <li><strong>Email links</strong> are signed and last 24 hours. They open a confirmation page, because a GET request never changes anything. Alerts are limited to one every 6 hours per device and kind.</li>
+    <li><strong>Notifications:</strong> requests, alerts, and a computer going offline or coming back go out as Web Push to every phone where a parent turned notifications on, and by email. Each push is encrypted for its phone and sent after the request is saved. Tapping one opens the page it names, and the Android buttons open the confirmation page, so nothing is decided from the lock screen.</li>
+    <li><strong>Email links</strong> are signed and last 24 hours. They open a confirmation page, because a GET request never changes anything. Alerts are limited to one every 6 hours per device and kind, and per problem for self-check alerts.</li>
     <li><strong>Reports</strong> show each child's last 14 days: screen time against budget, blocked lookups, top apps and requests.</li>
   </ul>
 </section>
@@ -226,6 +227,7 @@ toc:
 <section>
   <h2 id="ui">The parent web page <a class="anchor" href="#ui">#</a></h2>
   <p>Pages are rendered on the server and work on any phone browser. The parts that change (each child's card, pending requests, the computer's status) refresh themselves every 5 seconds and are swapped in place, without reloading the page. The message box sits outside those parts, so typing is never lost, and refreshing pauses while the tab is hidden. All scripts and styles are served by Guardian itself, with no CDN, so a strict same-origin Content Security Policy holds.</p>
+  <p>The page installs as an app on a phone's home screen, with its own icon. Its service worker handles notifications only and caches nothing, so the app never shows a stale status. Each phone's notification subscription is stored with the parent who made it; subscriptions the push service reports as gone are deleted.</p>
 </section>
 
 <section>
@@ -233,7 +235,7 @@ toc:
   <div class="table-wrap"><table class="wrap-first">
     <thead><tr><th>Auth mode</th><th>How it works</th></tr></thead>
     <tbody>
-      <tr><td><code>tailscale</code></td><td>Listens on 127.0.0.1 behind <code>tailscale serve</code> and trusts its <code>Tailscale-User-Login</code> header for the listed parent logins. <code>setup-tailscale</code> configures it in one step.</td></tr>
+      <tr><td><code>tailscale</code></td><td><code>tailscale serve</code> forwards to the server's Unix socket, which only the server's user and root (Tailscale) can open. The server trusts the <code>Tailscale-User-Login</code> header for the listed parent logins there and nowhere else: the TCP port on 127.0.0.1, which the local agent uses, is open to every account on the machine, so an identity header arriving on it is ignored. <code>setup-tailscale</code> configures it in one step.</td></tr>
       <tr><td><code>password</code></td><td>scrypt hashes, optional TOTP, signed 30-day cookie (<code>Secure; HttpOnly; SameSite=Lax</code>), and a lockout after 5 failures in 15 minutes, per IP and per account.</td></tr>
     </tbody>
   </table></div>
@@ -243,7 +245,9 @@ toc:
 <section>
   <h2 id="hardening">Hardening on each computer <a class="anchor" href="#hardening">#</a></h2>
   <ul>
-    <li><strong>Self-checks every 60 seconds:</strong> a missing nftables table is restored. A disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing browser policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
+    <li><strong>The firewall stays in place:</strong> the nftables table is rebuilt as a whole in one transaction, so it's never half-applied, and read back afterwards. The agent compares the live rules with that copy every 5 seconds, and the whole table including its address sets every 60 seconds. A deleted or edited table is rebuilt at once and reported. A failed update keeps the old table and is retried every 60 seconds. When the agent stops, the table stays, so kids lose DNS rather than get it unfiltered.</li>
+    <li><strong>Bad config lines don't stop the agent:</strong> a mistyped line in a <code>.conf</code> file is skipped, logged and reported to parents, instead of leaving kids without internet.</li>
+    <li><strong>Self-checks every 60 seconds:</strong> a disabled PAM profile, a PAM line that would end the check before Guardian's, or a missing browser policy is reported to parents. Only an admin can cause those, so they aren't undone automatically.</li>
     <li><strong>File permissions:</strong> the agent's code and config are root-only. The only world-readable files are ones children's processes must read: the helper, browser policies, desktop entries and the PAM profile.</li>
     <li><strong>Not covered:</strong> anyone with admin rights or physical access to the boot process, raw-IP connections and VPN or proxy tools that aren't on the lists or closed as apps, and devices without an agent, such as phones, tablets and consoles.</li>
   </ul>
@@ -257,7 +261,8 @@ toc:
       <tr><td><code>/var/lib/guardian/</code></td><td>root 0700</td><td>enrollment, state, rules, usage, apps, cached blocklists</td></tr>
       <tr><td><code>/run/guardian/pam.sock</code></td><td>root 0600</td><td>PAM hook ↔ agent</td></tr>
       <tr><td><code>/run/guardian-user/session.sock</code></td><td>0666, peer-checked</td><td>kid helper ↔ agent</td></tr>
-      <tr><td><code>/etc/guardian/agent/*.conf</code></td><td>root 0600, conffiles</td><td>blocklist sources, DoH IPs, VPN ports, SafeSearch hosts</td></tr>
+      <tr><td><code>/etc/guardian/agent/*.conf</code></td><td>root 0600, conffiles</td><td>upstream DNS resolvers, tailnet ranges, blocklist sources, DoH IPs, VPN ports, SafeSearch hosts</td></tr>
+      <tr><td><code>/run/guardian-server/web.sock</code></td><td>guardian-server 0600, folder 0750</td><td><code>tailscale serve</code> ↔ server; the only place a Tailscale identity is trusted</td></tr>
       <tr><td><code>/etc/guardian/server.env</code></td><td>root:guardian-server 0640</td><td>server settings (auth, SMTP, URLs)</td></tr>
       <tr><td><code>/var/lib/guardian-server/guardian.db</code></td><td>guardian-server</td><td>SQLite database, migrated automatically</td></tr>
     </tbody>
