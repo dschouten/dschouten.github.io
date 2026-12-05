@@ -624,3 +624,61 @@ figcaption { color: var(--text-3); font-size: 0.86rem; margin-top: 0.7rem; text-
   .subnav .app { font-size: 0; margin-right: 0.25rem; }
   .download .pane { padding: 1.5rem; }
 }
+
+/* step pictures in the manual: real screenshots and simple illustrations */
+.shots { display: flex; flex-wrap: wrap; gap: 1.1rem 1.3rem; margin: 0.9rem 0 0.3rem; align-items: flex-start; }
+.shots figure { margin: 0; }
+.shots figcaption { margin-top: 0.5rem; font-size: 0.8rem; line-height: 1.4; text-align: left; }
+.shot-browser { flex: 1 1 300px; max-width: 560px; }
+.shot-browser.narrow { max-width: 400px; }
+.shot-browser .frame {
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2);
+  background: #fff; box-shadow: var(--shadow);
+}
+.shot-browser .chrome {
+  display: flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.6rem;
+  background: var(--bg-sunk); border-bottom: 1px solid var(--line);
+}
+.shot-browser .chrome i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); flex: none; }
+.shot-browser .url {
+  flex: 1; margin-left: 0.4rem; padding: 0.15rem 0.6rem; border-radius: 6px; min-width: 0;
+  background: var(--bg-elev); color: var(--text-2); font: 500 0.72rem/1.5 var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.shot-browser img, .shot-browser svg, .shot-phone img, .shot-phone svg { display: block; width: 100%; height: auto; }
+.shot-phone { flex: 0 0 196px; }
+.shot-phone .frame {
+  border-radius: 28px; padding: 7px; background: linear-gradient(160deg, #2a3038, #0d1116);
+  box-shadow: var(--shadow);
+}
+.shot-phone .frame > * { border-radius: 22px; overflow: hidden; background: #fff; }
+.shot-card { flex: 0 1 240px; }
+.shot-card .frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: var(--shadow); background: #fff; }
+.shot-card img { display: block; width: 100%; height: auto; }
+.shot-arrow { align-self: center; color: var(--text-3); font-size: 1.3rem; margin-top: -1.4rem; }
+@media (max-width: 640px) { .shots { gap: 1rem 0.9rem; } .shot-arrow { display: none; } .shot-phone { flex-basis: 138px; } .shot-phone .frame { border-radius: 22px; padding: 5px; } .shot-phone .frame > * { border-radius: 18px; } .shot-card { flex-basis: 100%; max-width: 320px; } }
+
+/* illustration palette (light UI on purpose, like the apps they stand for) */
+.mock .scr { fill: #ffffff; }
+.mock .sunk { fill: #f2f3f7; }
+.mock .card { fill: #ffffff; stroke: #dfe2ea; stroke-width: 1; }
+.mock .line { stroke: #e3e6ed; stroke-width: 1; }
+.mock .ph { fill: #e4e7ee; }
+.mock .tx { fill: #1d2129; font: 650 13px var(--font); }
+.mock .tx-lg { fill: #1d2129; font: 700 17px var(--font); }
+.mock .tx2 { fill: #4a5160; font: 500 12px var(--font); }
+.mock .tx3 { fill: #7c8494; font: 500 10.5px var(--font); }
+.mock .link { fill: #2f6fe4; font: 600 12px var(--font); }
+.mock .btn { fill: #1d2129; }
+.mock .btn-t { fill: #ffffff; font: 650 12px var(--font); }
+.mock .pill { fill: #ffffff; stroke: #d5d9e2; }
+.mock .ios { fill: #f2f2f7; }
+.mock .sheet { fill: #ffffff; }
+.mock .on { fill: #34c759; }
+.mock .knob { fill: #ffffff; }
+.mock .hl { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.mock .tap { fill: var(--accent); opacity: 0.22; }
+.mock .tap-dot { fill: var(--accent); }
+.mock .num { fill: var(--accent); }
+.mock .num-t { fill: #fff; font: 700 11px var(--font); }
+.mock .ink { stroke: #1d2129; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
