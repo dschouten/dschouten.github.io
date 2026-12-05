@@ -22,9 +22,9 @@ toc:
   - { id: troubleshooting, t: Troubleshooting }
   - { id: upgrade, t: Upgrading and removing }
 ---
-<div class="callout warn">
-  {% include icon.html name="alert" %}
-  <div><p><strong>Guardian isn't published yet.</strong> This manual describes version {{ site.data.apps.guardian.version }} as it is now, so you can see what setting it up involves. Phone access setup is being simplified before the first public release.</p></div>
+<div class="callout">
+  {% include icon.html name="download" %}
+  <div><p>This manual covers version {{ site.data.apps.guardian.version }}. Download both packages from the <a href="{{ '/guardian/' | relative_url }}#download">overview page</a>.</p></div>
 </div>
 
 <section>
@@ -41,7 +41,7 @@ toc:
   <h2 id="install">Install <a class="anchor" href="#install">#</a></h2>
   <p>Guardian comes as two packages: <code>guardian-server</code> (the web page you use) and <code>guardian-agent</code> (which runs on each computer you manage). The simplest setup puts both on one family computer. Other computers then need only the agent.</p>
   <ol class="steps">
-    <li><strong>Install both packages.</strong> apt pulls in the Python libraries from Ubuntu. Both services start straight away, and the agent waits until it's enrolled.
+    <li><strong>Install both packages</strong> from the folder you <a href="{{ '/guardian/' | relative_url }}#download">downloaded</a> them to. apt fetches everything else they need from Ubuntu. Both services start straight away, and the agent waits until it's enrolled.
       <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./guardian-server_{{ site.data.apps.guardian.version }}_all.deb \
                  ./guardian-agent_{{ site.data.apps.guardian.version }}_all.deb</pre></div>
     </li>
@@ -91,7 +91,8 @@ toc:
       <div class="code"><pre><span class="prompt">$ </span>curl -fsSL https://tailscale.com/install.sh | sh</pre></div></li>
     <li><strong>Run Guardian's setup.</strong> It logs the machine in if needed, publishes Guardian at <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>, asks which Tailscale accounts belong to parents, and restarts the server. Run it again to change the parents. <code>--disable</code> undoes it.
       <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div></li>
-    <li><strong>On each parent's phone</strong>, install the Tailscale app and sign in. On iOS, turn on <strong>VPN On Demand</strong> so email links open without switching the VPN on first. Open the <code>…ts.net</code> address and choose <strong>Share → Add to Home Screen</strong>.</li>
+    <li><strong>On each parent's phone</strong>, install the Tailscale app and sign in. On iOS, turn on <strong>VPN On Demand</strong> so links open without switching the VPN on first.</li>
+    <li><strong>Install Guardian as an app.</strong> Open the <code>…ts.net</code> address and choose <strong>Share → Add to Home Screen</strong> on an iPhone, or <strong>⋮ → Install app</strong> on Android. Open it from the new icon, tap <strong>Turn on notifications</strong> on the home page, then <strong>Send a test</strong>. Kids' requests and alerts now arrive as notifications. iPhones need iOS 16.4 or later, with the app opened from the Home Screen.</li>
     <li><strong>A second parent:</strong> invite them in the admin console (<em>Users → Invite users</em>). Then run <code>setup-tailscale</code> again and add their login.</li>
   </ol>
 
@@ -101,7 +102,7 @@ toc:
     <li><strong>Use the tailnet address everywhere.</strong> After setup, <code>http://127.0.0.1:8470</code> returns 403, even on the server's own machine, because local requests carry no Tailscale identity. The agent is unaffected.</li>
     <li><strong>Don't add kids' phones or tablets</strong> to the tailnet. The managed computers join it as root, without <code>--operator</code>, so kids can't change its settings.</li>
     <li><strong>Don't run <code>tailscale up --operator=…</code> on the computers you manage.</strong> Without that option, only root can change Tailscale settings, so a child can't turn on an exit node to tunnel around the filter. If you use exit nodes, don't give the managed computers access to them in the tailnet's access controls.</li>
-    <li><strong>The server must stay on <code>127.0.0.1</code></strong> (the default), because it trusts the identity header that <code>tailscale serve</code> adds.</li>
+    <li><strong>Only <code>tailscale serve</code> can sign parents in.</strong> It reaches the server through a socket that other accounts can't open, and the agent keeps kids' accounts off tailnet addresses, so a child can't pose as a parent from a managed computer.</li>
   </ul>
 </section>
 
@@ -149,7 +150,7 @@ toc:
 
 <section>
   <h2 id="email">Email <a class="anchor" href="#email">#</a></h2>
-  <p>Optionally, Guardian can email parents about requests, send alerts (such as a computer going offline while a child is logged in) and a daily summary. Add your mail server to <code>/etc/guardian/server.env</code>:</p>
+  <p>Besides phone notifications, Guardian can email parents about requests, send alerts (such as a computer going offline while a child is logged in) and a daily summary. Add your mail server to <code>/etc/guardian/server.env</code>:</p>
   <div class="code"><pre>GUARDIAN_SMTP_HOST=smtp.example.com
 GUARDIAN_SMTP_PORT=587
 GUARDIAN_SMTP_SECURITY=starttls

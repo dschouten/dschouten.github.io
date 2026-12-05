@@ -1,28 +1,48 @@
-# One entry per app. scripts/publish-deb.sh updates the release fields.
+# One entry per app. scripts/publish-deb.sh fills in version, tag and files.
 pdc:
   name: Proton Drive Client
   short: Proton Drive Client
   slug: protondrive-client
-  accent: "#6d4aff"
+  accent: '#6d4aff'
   icon: /assets/img/protondrive-client/icon.svg
   tagline: An unofficial GNOME client for Proton Drive.
+  requires: Ubuntu 24.04 or later, GNOME (GTK 4, libadwaita 1.6+)
+  arch: amd64 (x86-64)
+  license: MIT
+  packages:
+    protondrive-client: The app
   available: true
   version: 0.1.3
   tag: protondrive-client-v0.1.3
-  file: protondrive-client_0.1.3_amd64.deb
-  size: 36.2 MB
-  installed_size: 97.1 MB
-  sha256: c02580ae27f291fcd98bfad47e3c4adadcf47592171ab3982e016af06321846a
-  arch: amd64 (x86-64)
-  requires: Ubuntu 24.04 or later, GNOME (GTK 4, libadwaita 1.6+)
-  license: MIT
+  files:
+  - name: protondrive-client_0.1.3_amd64.deb
+    package: protondrive-client
+    size: 36.2 MB
+    installed_size: 97.1 MB
+    sha256: c02580ae27f291fcd98bfad47e3c4adadcf47592171ab3982e016af06321846a
 guardian:
   name: Guardian
   short: Guardian
   slug: guardian
-  accent: "#0a7ea4"
+  accent: '#0a7ea4'
   icon: /assets/img/guardian/icon.svg
   tagline: Screen time, app control and internet filtering for the family's Ubuntu computers, run from your phone.
-  available: false
-  version: 0.1.7
   requires: Ubuntu 26.04 with GNOME, on desktops and laptops
+  arch: all (any architecture)
+  packages:
+    guardian-server: 'Server: the parents'' web page, installed once'
+    guardian-agent: 'Agent: on each computer you manage'
+  available: true
+  version: 0.2.1
+  tag: guardian-v0.2.1
+  files:
+  - name: guardian-server_0.2.1_all.deb
+    package: guardian-server
+    size: 100.5 kB
+    installed_size: 499.7 kB
+    sha256: 0f92348f278bf0e6d9dbc85a020944981242b0234ec9d2a4e1ac46191f293f59
+  - name: guardian-agent_0.2.1_all.deb
+    package: guardian-agent
+    size: 50.7 kB
+    installed_size: 421.9 kB
+    sha256: 8ab70a43a88b936ba1a21a9bd85f4e8ca08972179a7b1c1b6f190831ace64bba
