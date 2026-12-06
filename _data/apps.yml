@@ -14,14 +14,14 @@ pdc:
   packages:
     protondrive-client: The app
   available: true
-  version: 0.1.3
-  tag: protondrive-client-v0.1.3
+  version: 0.1.4
+  tag: protondrive-client-v0.1.4
   files:
-  - name: protondrive-client_0.1.3_amd64.deb
+  - name: protondrive-client_0.1.4_amd64.deb
     package: protondrive-client
-    size: 36.2 MB
+    size: 36.1 MB
     installed_size: 97.1 MB
-    sha256: c02580ae27f291fcd98bfad47e3c4adadcf47592171ab3982e016af06321846a
+    sha256: 3df3923d3abfb4a7285f872ba7d94eaf280ec764bb38c2dd3ca5c1fac1bff285
 guardian:
   name: Guardian
   short: Guardian
