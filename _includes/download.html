@@ -1,5 +1,6 @@
 {%- assign app = site.data.apps[include.app] -%}
-{%- capture base %}https://github.com/{{ site.downloads_repo }}/releases/download/{{ app.tag }}/{% endcapture -%}
+{%- assign dl_repo = app.repo | default: site.downloads_repo -%}
+{%- capture base %}https://github.com/{{ dl_repo }}/releases/download/{{ app.tag }}/{% endcapture -%}
 <div class="download reveal">
   <div class="pane">
     <span class="eyebrow">Download</span>
@@ -22,7 +23,12 @@
     <dl>
       <dt>Architecture</dt><dd>{{ app.arch }}</dd>
       {%- if app.license %}<dt>License</dt><dd>{{ app.license }}</dd>{% endif %}
+      {%- if app.repo %}
+      <dt>Source</dt><dd><a href="https://github.com/{{ app.repo }}">github.com/{{ app.repo }}</a></dd>
+      <dt>Releases</dt><dd><a href="https://github.com/{{ app.repo }}/releases">All versions on GitHub</a></dd>
+      {%- else %}
       <dt>Releases</dt><dd><a href="https://github.com/{{ site.downloads_repo }}/releases?q={{ app.slug }}&amp;expanded=true">All versions on GitHub</a></dd>
+      {%- endif %}
     </dl>
     {%- else %}
     <p class="muted">For {{ app.requires }}.</p>

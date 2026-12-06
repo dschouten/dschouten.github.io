@@ -1,22 +1,39 @@
 #!/usr/bin/env bash
-# Publish one app's .deb packages as a GitHub release of this repository and
-# point the site at them.
+# Point the site at one app's .deb packages.
 #
-#   scripts/publish-deb.sh pdc      ~/Code/protondrive-client/build/deb/protondrive-client_X.Y.Z_amd64.deb
-#   scripts/publish-deb.sh guardian guardian-server_X.Y.Z_all.deb guardian-agent_X.Y.Z_all.deb
+# An app with its own public repo (`repo:` in _data/apps.yml) publishes its
+# packages there; this fetches the .debs from that repo's release (latest, or
+# the tag given) and records them:
 #
-# All packages must have the same version. Creates (or updates) the release
-# <slug>-v<version> with the files attached, then rewrites the app's entry in
-# _data/apps.yml (available, version, tag, files). Review, commit and push.
+#   scripts/publish-deb.sh guardian            # latest release of the app's repo
+#   scripts/publish-deb.sh guardian v0.2.6
+#
+# Any other app's packages are attached to a release <slug>-v<version> of this
+# repository (created, or updated if it exists):
+#
+#   scripts/publish-deb.sh pdc ~/Code/protondrive-client/build/deb/protondrive-client_X.Y.Z_amd64.deb
+#
+# All packages must have the same version. Then the app's entry in
+# _data/apps.yml (available, version, tag, files) is rewritten. Review, commit
+# and push.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-key="${1:?usage: $0 <app key in _data/apps.yml> <file.deb>...}"; shift
+key="${1:?usage: $0 <app key in _data/apps.yml> [tag | file.deb...]}"; shift
+field() { python3 -c 'import sys,yaml; print(yaml.safe_load(open("_data/apps.yml"))[sys.argv[1]].get(sys.argv[2]) or "")' "$key" "$1"; }
+slug=$(field slug)
+app_repo=$(field repo)
+
+if [ -n "$app_repo" ]; then
+  tag="${1:-$(gh release view -R "$app_repo" --json tagName -q .tagName)}"
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  gh release download "$tag" -R "$app_repo" -p '*.deb' -D "$tmp"
+  set -- "$tmp"/*.deb
+  [ -f "$1" ] || { echo "no .deb files in $app_repo release $tag" >&2; exit 1; }
+fi
 [ $# -ge 1 ] || { echo "usage: $0 <app key> <file.deb>..." >&2; exit 1; }
 for deb in "$@"; do [ -f "$deb" ] || { echo "no such file: $deb" >&2; exit 1; }; done
-
 repo=$(sed -n 's/^downloads_repo: *//p' _config.yml)
-slug=$(python3 -c 'import sys,yaml; print(yaml.safe_load(open("_data/apps.yml"))[sys.argv[1]]["slug"])' "$key")
 
 version=""
 for deb in "$@"; do
@@ -24,8 +41,10 @@ for deb in "$@"; do
   [ -z "$version" ] || [ "$v" = "$version" ] || { echo "version mismatch: $deb is $v, expected $version" >&2; exit 1; }
   version=$v
 done
+if [ -n "$app_repo" ]; then
+  echo "Using $# package(s), version $version, from release $tag on $app_repo"
+else
 tag="$slug-v$version"
-
 echo "Publishing $# package(s), version $version → release $tag on $repo"
 if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
   gh release upload "$tag" "$@" -R "$repo" --clobber
@@ -33,6 +52,7 @@ else
   notes="$slug $version"$'\n'
   for deb in "$@"; do notes+=$'\n'"- \`$(basename "$deb")\`  SHA-256 \`$(sha256sum "$deb" | cut -d' ' -f1)\`"; done
   gh release create "$tag" "$@" -R "$repo" --title "$slug $version" --notes "$notes"
+fi
 fi
 
 python3 - "$key" "$version" "$tag" "$@" <<'PY'
@@ -59,6 +79,8 @@ for deb in debs:
         "sha256": hashlib.sha256(open(deb, "rb").read()).hexdigest(),
     })
 app = data[key]
+order = list(app.get("packages") or {})
+files.sort(key=lambda f: order.index(f["package"]) if f["package"] in order else len(order))
 for old in ("file", "size", "installed_size", "sha256"):
     app.pop(old, None)
 app.update(available=True, version=version, tag=tag, files=files)

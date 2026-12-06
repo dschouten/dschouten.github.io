@@ -1,4 +1,6 @@
 # One entry per app. scripts/publish-deb.sh fills in version, tag and files.
+# repo: the app's own public GitHub repo; its releases host the downloads.
+# Without it, downloads are releases of this site's repo (downloads_repo).
 pdc:
   name: Proton Drive Client
   short: Proton Drive Client
@@ -29,12 +31,14 @@ guardian:
   tagline: Screen time, app control and internet filtering for the family's Ubuntu computers, run from your phone.
   requires: Ubuntu 26.04 with GNOME, on desktops and laptops
   arch: all (any architecture)
+  license: AGPL-3.0
+  repo: dschouten/guardian
   packages:
     guardian-server: 'Server: the parents'' web page, installed once'
     guardian-agent: 'Agent: on each computer you manage'
   available: true
   version: 0.2.6
-  tag: guardian-v0.2.6
+  tag: v0.2.6
   files:
   - name: guardian-server_0.2.6_all.deb
     package: guardian-server
