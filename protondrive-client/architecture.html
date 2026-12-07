@@ -19,8 +19,6 @@ toc:
   - { id: ui, t: The window }
   - { id: packaging, t: Packaging }
   - { id: security, t: Security and privacy }
-  - { id: testing, t: Testing }
-  - { id: future, t: Plan B, an SDK engine }
 ---
 <section>
   <h2 id="overview">Overview <a class="anchor" href="#overview">#</a></h2>
@@ -222,18 +220,4 @@ toc:
     <li>The mirror holds <strong>decrypted</strong> copies on local disk, so full-disk or home-folder encryption is recommended.</li>
     <li>Logs never contain file contents, tokens or account email addresses. File names in logs can be turned off.</li>
   </ul>
-</section>
-
-<section>
-  <h2 id="testing">Testing <a class="anchor" href="#testing">#</a></h2>
-  <ul>
-    <li>Unit tests of the core and mirror logic against an in-memory backend that behaves like a drive, using saved CLI output with personal data removed.</li>
-    <li>Optional integration tests against a real account, confined to a test folder that's deleted afterwards.</li>
-    <li>D-Bus smoke tests, and screenshots of the UI rendered in a headless GNOME Shell against the demo drive. The screenshots on this site were made that way.</li>
-  </ul>
-</section>
-
-<section>
-  <h2 id="future">Plan B: an SDK engine <a class="anchor" href="#future">#</a></h2>
-  <p>If the CLI turns out too slow, keeps breaking across updates, or real-time mirror updates become a must, a long-running helper built on Proton's Drive SDK would be added as a second backend. It would keep the session alive and subscribe to change events. Nothing above the backend interface would change.</p>
 </section>
