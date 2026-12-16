@@ -67,11 +67,32 @@ body[data-app="guardian"] {
 }
 [data-theme="dark"] body[data-app="guardian"] { --accent-text: #4cc4dc; }
 
+/* Inkbridge: warm paper neutrals, as in the app itself, instead of the site's cool greys. */
 body[data-app="inkbridge"] {
   --accent: #8a6440;
   --accent-2: #b8916a;
+  --bg: #faf8f3;
+  --bg-elev: #fffdf9;
+  --bg-sunk: #f3efe7;
+  --text: #211e1c;
+  --text-2: #584f4b;
+  --text-3: #81766f;
+  --line: #e8e1d4;
+  --line-2: #d9cfbf;
+  --shadow: 0 1px 2px rgb(33 30 28 / 0.05), 0 8px 24px -8px rgb(33 30 28 / 0.12);
+  --shadow-lg: 0 2px 6px rgb(33 30 28 / 0.06), 0 30px 60px -20px rgb(33 30 28 / 0.28);
 }
-[data-theme="dark"] body[data-app="inkbridge"] { --accent-text: #d9b48b; }
+[data-theme="dark"] body[data-app="inkbridge"] {
+  --accent-text: #d9b48b;
+  --bg: #1b1816;
+  --bg-elev: #24201e;
+  --bg-sunk: #201c1a;
+  --text: #fcfbf8;
+  --text-2: #e0dacc;
+  --text-3: #a89f92;
+  --line: #36302c;
+  --line-2: #443d38;
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }

@@ -27,7 +27,6 @@
 <body{% if page.app %} data-app="{{ page.app }}"{% endif %}>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark">ds</span>{{ site.title }}</a>
       <nav class="nav" aria-label="Site">
         {%- for pair in site.data.apps %}{% assign a = pair[1] %}
         <a class="hide-sm" href="{{ '/' | append: a.slug | append: '/' | relative_url }}"{% if page.app == pair[0] %} aria-current="page"{% endif %}>{{ a.short }}</a>
