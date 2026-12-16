@@ -1,5 +1,6 @@
 {%- assign app = site.data.apps[include.app] -%}
 {%- assign dl_repo = app.repo | default: site.downloads_repo -%}
+{%- assign sums = '/' | append: app.slug | append: '/SHA256SUMS.txt' | relative_url -%}
 {%- capture base %}https://github.com/{{ dl_repo }}/releases/download/{{ app.tag }}/{% endcapture -%}
 <div class="download reveal">
   <div class="pane">
@@ -16,7 +17,7 @@
           <span class="small muted">{{ f.size }}{% if f.installed_size %} · installed {{ f.installed_size }}{% endif %}</span>
         </div>
         <a class="btn btn-primary" href="{{ base }}{{ f.name }}">{% include icon.html name="download" stroke=2.2 %}{% if f.button %}{{ f.button }}{% elsif app.files.size > 1 %}{{ f.package | remove: app.slug | remove_first: '-' | capitalize }}{% else %}Download .deb{% endif %}</a>
-        <div class="dl-sha small"><span class="muted">SHA-256</span> <code>{{ f.sha256 }}</code></div>
+        <div class="dl-sha small"><a href="{{ sums }}">SHA-256 checksum</a></div>
       </div>
       {%- endfor %}
     </div>
@@ -43,8 +44,8 @@
     {%- assign f = app.files[0] %}
     <p class="small muted">From the folder you downloaded it to:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ f.name }}</pre></div>
-    <p class="small muted">To check the download, compare the output of this with the SHA-256 on the left:</p>
-    <div class="code"><pre><span class="prompt">$ </span>sha256sum {{ f.name }}</pre></div>
+    <p class="small muted">To check the download, save the <a href="{{ sums }}">SHA-256 checksums</a> in the same folder and run:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sha256sum -c --ignore-missing SHA256SUMS.txt</pre></div>
     <p class="small muted">Upgrading is the same command with the newer file. To remove it:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo apt remove {{ f.package }}</pre></div>
     {%- endif %}

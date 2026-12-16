@@ -1,0 +1,6 @@
+---
+layout: null
+app: guardian
+---
+{% for f in site.data.apps[page.app].files %}{{ f.sha256 }}  {{ f.name }}
+{% endfor %}

@@ -67,20 +67,20 @@ inkbridge:
   - name: Inkbridge-0.1.0-mac-arm64.dmg
     label: macOS · Apple silicon
     button: Mac (Apple silicon)
-    size: 126.3 MB
-    sha256: 991203b32525644846f59f28398cad85d10e2d7745a074986337b4e1de058aae
+    size: 126.6 MB
+    sha256: 446ae20347f1a55ac9c1dc1ef06ea24f5a85441e77c51ccaa0f135805482dde8
   - name: Inkbridge-0.1.0-mac-x64.dmg
     label: macOS · Intel
     button: Mac (Intel)
-    size: 130.4 MB
-    sha256: c8af3f27ac4554d6874d2385ef5f6dde59b1a0810ad14763bf4b1d80601b842d
+    size: 130.8 MB
+    sha256: 17c1b764dbe2bed7b9a1b5b36845ff0666a0b90654c15513c1b4c3d8e77682ac
   - name: Inkbridge-0.1.0-linux-amd64.deb
     label: Ubuntu, Debian and similar
     button: Linux .deb
-    size: 105.7 MB
-    sha256: 8d7933a821503c37576423a0d4ec95c028798bba2491d7e41e22a077ab4995ea
+    size: 105.8 MB
+    sha256: 48f291ae52934ef462a1a05f206241219992d97577f23ba628695ea53bde7282
   - name: Inkbridge-0.1.0-linux-x86_64.AppImage
     label: Other Linux distributions
     button: Linux AppImage
-    size: 131.3 MB
-    sha256: 09c03f13e63cf50f92c27a4837eb941c4cc9ed01cecf69217c359a3e5690fd3a
+    size: 131.4 MB
+    sha256: ae6c1551a7224d31be6909ec3f4de4af766537b35fb2c3d14e9ffc292485bf86

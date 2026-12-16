@@ -203,7 +203,7 @@ description: Guardian handles screen time, app control and per-child internet fi
 <span class="prompt">$ </span>sudo guardian-agent enroll http://guardian.localhost ABCD-EFGH</pre></div>
     <p class="small muted">Then set up phone access with Tailscale in one guided step:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo guardian-server setup-tailscale</pre></div>
-    <p class="small muted">Each further computer needs only <code>{{ agt.name }}</code> and its own enrollment code. To check a download, compare <code>sha256sum</code> with the SHA-256 on the left. The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
+    <p class="small muted">Each further computer needs only <code>{{ agt.name }}</code> and its own enrollment code. To check a download, save the <a href="{{ '/guardian/SHA256SUMS.txt' | relative_url }}">SHA-256 checksums</a> next to it and run <code>sha256sum -c --ignore-missing SHA256SUMS.txt</code>. The <a href="{{ '/guardian/manual/' | relative_url }}#install">manual</a> covers every step.</p>
     {% endcapture %}
     {% include download.html app="guardian" note=note install=install %}
   </div>

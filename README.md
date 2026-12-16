@@ -16,6 +16,7 @@ Each app has an overview (with the download), a manual and an architecture page.
 | `_layouts/doc.html` | manual and architecture pages (sticky table of contents from front matter `toc:`) |
 | `_includes/` | icons, sub-navigation, download box |
 | `_data/apps.yml` | per-app name, icon, version, download file, size, SHA-256 |
+| `<app>/SHA256SUMS.txt` | each app's checksums file, made from `_data/apps.yml` when the site is built; the download boxes link to it |
 | `assets/css/site.css` | all styling; each app's accent colour comes from `body[data-app]` |
 | `assets/js/site.js` | theme toggle, copy buttons, table-of-contents highlighting, reveal on scroll |
 | `assets/img/` | icons and screenshots (rendered from each app's demo data, no real accounts) |
