@@ -48,9 +48,12 @@
   <footer class="site-footer">
     <div class="wrap">
       <div>
-        <div>© {{ site.time | date: "%Y" }} {{ site.github_user }}. Made for the Ubuntu desktop.</div>
+        <div>© {{ site.time | date: "%Y" }} {{ site.github_user }}. Small, carefully made desktop apps.</div>
         {%- if page.app == "pdc" %}
         <div class="small">Proton Drive Client is an independent project, not made or endorsed by Proton AG. Proton and Proton Drive are trademarks of Proton AG.</div>
+        {%- endif %}
+        {%- if page.app == "inkbridge" %}
+        <div class="small">Inkbridge is an independent project, not made or endorsed by reMarkable AS. reMarkable is a trademark of reMarkable AS.</div>
         {%- endif %}
       </div>
       <nav aria-label="Footer">

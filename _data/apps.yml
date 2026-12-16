@@ -50,3 +50,37 @@ guardian:
     size: 55.3 kB
     installed_size: 426.0 kB
     sha256: 671d262662a2b02fe24a2bbb8239abc61d58674e9549fd55e86672d49a3702af
+inkbridge:
+  name: Inkbridge
+  short: Inkbridge
+  slug: inkbridge
+  accent: '#8a6440'
+  icon: /assets/img/inkbridge/icon.svg
+  tagline: Your reMarkable 2 notebooks on your Mac or Linux computer, as sharp PDFs. Type and draw on pages and send them back, with no cloud account.
+  requires: macOS 12 or later, or 64-bit Linux
+  arch: Apple silicon and Intel Macs; x86-64 Linux
+  license: MIT
+  available: true
+  version: 0.1.0
+  tag: inkbridge-v0.1.0
+  files:
+  - name: Inkbridge-0.1.0-mac-arm64.dmg
+    label: macOS · Apple silicon
+    button: Mac (Apple silicon)
+    size: 126.3 MB
+    sha256: 991203b32525644846f59f28398cad85d10e2d7745a074986337b4e1de058aae
+  - name: Inkbridge-0.1.0-mac-x64.dmg
+    label: macOS · Intel
+    button: Mac (Intel)
+    size: 130.4 MB
+    sha256: c8af3f27ac4554d6874d2385ef5f6dde59b1a0810ad14763bf4b1d80601b842d
+  - name: Inkbridge-0.1.0-linux-amd64.deb
+    label: Ubuntu, Debian and similar
+    button: Linux .deb
+    size: 105.7 MB
+    sha256: 8d7933a821503c37576423a0d4ec95c028798bba2491d7e41e22a077ab4995ea
+  - name: Inkbridge-0.1.0-linux-x86_64.AppImage
+    label: Other Linux distributions
+    button: Linux AppImage
+    size: 131.3 MB
+    sha256: 09c03f13e63cf50f92c27a4837eb941c4cc9ed01cecf69217c359a3e5690fd3a

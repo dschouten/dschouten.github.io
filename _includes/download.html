@@ -6,16 +6,16 @@
     <span class="eyebrow">Download</span>
     <h2>{{ app.name }} {% if app.available %}{{ app.version }}{% endif %}</h2>
     {%- if app.available %}
-    <p class="muted">{% if app.files.size > 1 %}{% assign words = "Zero,One,Two,Three,Four" | split: "," %}{{ words[app.files.size] | default: app.files.size }} <code>.deb</code> packages{% else %}One <code>.deb</code> package{% endif %} for {{ app.requires }}. {{ include.note }}</p>
+    <p class="muted">{% if include.lead %}{{ include.lead }} {{ include.note }}{% else %}{% if app.files.size > 1 %}{% assign words = "Zero,One,Two,Three,Four" | split: "," %}{{ words[app.files.size] | default: app.files.size }} <code>.deb</code> packages{% else %}One <code>.deb</code> package{% endif %} for {{ app.requires }}. {{ include.note }}{% endif %}</p>
     <div class="dl-files">
       {%- for f in app.files %}
       <div class="dl-file">
         <div class="dl-meta">
-          {%- if app.files.size > 1 %}<strong>{{ app.packages[f.package] | default: f.package }}</strong>{% endif %}
+          {%- if f.label %}<strong>{{ f.label }}</strong>{% elsif app.files.size > 1 %}<strong>{{ app.packages[f.package] | default: f.package }}</strong>{% endif %}
           <code>{{ f.name }}</code>
-          <span class="small muted">{{ f.size }} · installed {{ f.installed_size }}</span>
+          <span class="small muted">{{ f.size }}{% if f.installed_size %} · installed {{ f.installed_size }}{% endif %}</span>
         </div>
-        <a class="btn btn-primary" href="{{ base }}{{ f.name }}">{% include icon.html name="download" stroke=2.2 %}{% if app.files.size > 1 %}{{ f.package | remove: app.slug | remove_first: '-' | capitalize }}{% else %}Download .deb{% endif %}</a>
+        <a class="btn btn-primary" href="{{ base }}{{ f.name }}">{% include icon.html name="download" stroke=2.2 %}{% if f.button %}{{ f.button }}{% elsif app.files.size > 1 %}{{ f.package | remove: app.slug | remove_first: '-' | capitalize }}{% else %}Download .deb{% endif %}</a>
         <div class="dl-sha small"><span class="muted">SHA-256</span> <code>{{ f.sha256 }}</code></div>
       </div>
       {%- endfor %}

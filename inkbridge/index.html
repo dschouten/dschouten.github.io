@@ -1,0 +1,177 @@
+---
+layout: base
+app: inkbridge
+section: overview
+title: Your reMarkable 2 notebooks on your computer
+description: Inkbridge brings the notebooks, PDFs and EPUBs on a reMarkable 2 to your Mac or Linux computer as sharp PDFs, lets you type and draw on pages and send them back, and turns handwriting into text. No cloud account needed.
+---
+{%- assign app = site.data.apps.inkbridge -%}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="app-id">
+        <img src="{{ app.icon | relative_url }}" alt="">
+        <span class="chip chip-ok"><span class="dot"></span>Version {{ app.version }}</span>
+      </div>
+      <h1>Your tablet's pages, on your computer.</h1>
+      <p class="lede">Inkbridge pairs a reMarkable 2 with your Mac or Linux computer. Your notebooks and marked-up documents show up as sharp PDFs. You can add typed notes and quick drawings and send them back to the tablet. No cloud account, and nothing to install on the tablet.</p>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-primary" href="#download">{% include icon.html name="download" stroke=2.2 %}Download</a>
+        <a class="btn btn-ghost" href="{{ '/inkbridge/manual/' | relative_url }}">{% include icon.html name="book" %}Read the manual</a>
+      </div>
+      <div class="meta">
+        <span>{% include icon.html name="apps" %}macOS and Linux</span>
+        <span>{% include icon.html name="lock" %}Encrypted library</span>
+        <span>{% include icon.html name="cloud" %}No cloud needed</span>
+      </div>
+    </div>
+    <div class="hero-shot theme-img">
+      <div class="window back"><img src="{{ '/assets/img/inkbridge/pdf.webp' | relative_url }}" alt="" width="1000" height="660"></div>
+      <div class="window">
+        <img class="light-only" src="{{ '/assets/img/inkbridge/notebook-light.webp' | relative_url }}" alt="The Inkbridge window: a library of folders and notebooks on the left, and a handwritten page of meeting notes on the right" width="1000" height="660">
+        <img class="dark-only" src="{{ '/assets/img/inkbridge/notebook-dark.webp' | relative_url }}" alt="The Inkbridge window in dark mode" width="1000" height="660">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why" style="margin-top:1.5rem">
+  <div class="wrap why">
+    <div class="reveal">
+      <span class="eyebrow">Why it exists</span>
+      <h2>The tablet and the computer, side by side.</h2>
+      <div class="story">
+        <p>A reMarkable 2 is a lovely place to think and write. But the notes stay on the tablet. Getting them onto a computer usually means a cloud account, and getting anything back means a trip through an app or a website.</p>
+        <p>Inkbridge talks to the tablet directly, over your own Wi-Fi or a USB cable. Your library lives on your computer, encrypted, and the tablet keeps working exactly as before.</p>
+      </div>
+      <p class="note">The tablet's own cloud sync keeps working if you use it. Inkbridge doesn't need it, and doesn't change it.</p>
+    </div>
+    <div class="versus reveal">
+      <div class="panel before">
+        <h4>Without it</h4>
+        <ol class="flowline">
+          <li>Sign in to the cloud</li><li class="sep">→</li><li>Wait for the sync</li><li class="sep">→</li><li>Export</li><li class="sep">→</li><li>Open the file</li>
+        </ol>
+        <p class="outcome">{% include icon.html name="alert" %}<span>Copies everywhere, and nothing goes back to the tablet.</span></p>
+      </div>
+      <div class="panel after">
+        <h4>With Inkbridge</h4>
+        <ol class="flowline">
+          <li>Open the notebook</li><li class="sep">→</li><li>Type or draw</li><li class="sep">→</li><li>Send to tablet</li>
+        </ol>
+        <p class="outcome">{% include icon.html name="check" %}<span>Your notes arrive on the tablet as ordinary pages you can keep editing there.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="disclaimer reveal" style="margin-bottom:3rem">
+      {% include icon.html name="info" %}
+      <div><strong>Independent, and early.</strong> Inkbridge is made for the reMarkable 2 but is not made or endorsed by reMarkable AS. This is a first version for trying out. It keeps a backup of every file it replaces on the tablet, and it only ever adds to your pages.</div>
+    </div>
+    <div class="section-head reveal">
+      <span class="eyebrow">What it does</span>
+      <h2>Read, add, send back.</h2>
+      <p>Everything happens in one window: your library on the left, the open document on the right.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal"><div class="ico">{% include icon.html name="book-open" %}</div><h3>See every page</h3><p>Notebooks, PDFs and EPUBs, with your handwriting, highlights and typed text, drawn as sharp vector PDF you can zoom into.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="edit" %}</div><h3>Type and draw</h3><p>Add typed text, pen drawings and highlights from your keyboard and mouse. They're outlined until you send them.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="upload" %}</div><h3>Send to the tablet</h3><p>Your additions become normal tablet content. Drop new PDFs and EPUBs on the window to send them too.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="zap" %}</div><h3>Live view</h3><p>Show the tablet's screen in the window as you write, handy as a whiteboard in a video call.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="keyboard" %}</div><h3>Handwriting to text</h3><p>Select parts of a notebook and get the text on your clipboard, using an AI service you choose. Optional.</p></div>
+      <div class="feature reveal"><div class="ico">{% include icon.html name="lock" %}</div><h3>Private by design</h3><p>No account and no server. Your library is encrypted on your computer with a password only you know.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="split reveal">
+      <div>
+        <span class="eyebrow">Write and draw</span>
+        <h2>Quick additions from the keyboard.</h2>
+        <p class="muted">The pen stays the main way to write. But sometimes it's easier to type a line or circle something. Pick a tool in the viewer's toolbar and click on the page.</p>
+        <ul class="checks">
+          <li><strong>Write</strong> types text where you click. On the tablet it's real typed text, so you can keep editing it there.</li>
+          <li><strong>Draw</strong> and <strong>Highlight</strong> work like the tablet's fineliner and highlighter.</li>
+          <li><strong>Nothing changes until you say so</strong>: additions are outlined in dashed blue until you choose Send to tablet, and you can change or discard them freely.</li>
+        </ul>
+      </div>
+      <div class="window"><img src="{{ '/assets/img/inkbridge/draw.webp' | relative_url }}" alt="A notebook page with a typed note and a drawn tick and circle, each outlined in dashed blue because they haven't been sent yet" width="1000" height="660" loading="lazy"></div>
+    </div>
+
+    <div class="split flip reveal">
+      <div>
+        <span class="eyebrow">Handwriting to text</span>
+        <h2>From ink to text in a couple of clicks.</h2>
+        <p class="muted">Click the small squiggle-to-text icon next to a notebook's title. Drag over the parts you want, on any pages, then right-click. Or double-click to take the whole notebook.</p>
+        <ul class="checks">
+          <li>The text lands on your <strong>clipboard</strong>, formatted as Markdown with headings and lists, ready to paste anywhere.</li>
+          <li>Works with <strong>Claude, OpenAI, Grok or Gemini</strong>, using your own API key. It's off until you set it up.</li>
+          <li>Only the pictures of the parts you select are sent, and only when you ask.</li>
+        </ul>
+      </div>
+      <div class="window"><img src="{{ '/assets/img/inkbridge/hw-select.webp' | relative_url }}" alt="Two regions of a handwritten page selected for conversion to text, with instructions in a bar at the bottom" width="1000" height="660" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it fits together</span>
+      <h2>Your computer, your tablet, and nothing in between.</h2>
+      <p>Inkbridge connects to the tablet with SSH, the same secure connection system administrators use, over your Wi-Fi or a USB cable. Everything it keeps is encrypted on your computer. <a href="{{ '/inkbridge/architecture/' | relative_url }}">Read the architecture →</a></p>
+    </div>
+    <div class="diagram reveal">
+      <svg viewBox="0 0 900 230" role="img" aria-label="The reMarkable 2 connects to the Inkbridge app over SSH on Wi-Fi or USB. Inkbridge keeps an encrypted library on the computer. Optionally, it sends selected page images to an AI service you choose.">
+        <defs>
+          <marker id="o-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="o-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+        </defs>
+        <rect x="10" y="30" width="200" height="86" rx="14" class="box"/>
+        <text x="110" y="66" text-anchor="middle" class="t">reMarkable 2</text>
+        <text x="110" y="88" text-anchor="middle" class="t-sm">stock software</text>
+
+        <rect x="330" y="20" width="240" height="106" rx="14" class="box-solid"/>
+        <text x="450" y="60" text-anchor="middle" class="t-inv">Inkbridge</text>
+        <text x="450" y="82" text-anchor="middle" class="t-inv-sm">the app on your computer</text>
+        <text x="450" y="102" text-anchor="middle" class="t-inv-sm">sync · render · send</text>
+
+        <rect x="690" y="30" width="200" height="86" rx="14" class="box-ext"/>
+        <text x="790" y="66" text-anchor="middle" class="t">AI service</text>
+        <text x="790" y="88" text-anchor="middle" class="t-sm">optional, your key</text>
+
+        <rect x="330" y="166" width="240" height="54" rx="12" class="box-accent"/>
+        <text x="450" y="198" text-anchor="middle" class="t">Encrypted library</text>
+
+        <path d="M214 73 H326" class="ln-accent flow" marker-end="url(#o-b)" marker-start="url(#o-b)"/>
+        <text x="270" y="64" text-anchor="middle" class="t-accent">SSH</text>
+        <text x="270" y="100" text-anchor="middle" class="t-xs">Wi-Fi or USB</text>
+        <path d="M574 73 H686" class="ln-dash" marker-end="url(#o-a)"/>
+        <text x="630" y="64" text-anchor="middle" class="t-xs">on request</text>
+        <path d="M450 130 V162" class="ln" marker-end="url(#o-a)" marker-start="url(#o-a)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    {% capture lead %}For macOS 12 or later on Apple silicon or Intel, and for 64-bit Linux. One reMarkable 2 per library; a USB cable is needed once, for pairing.{% endcapture %}
+    {% capture install %}
+    <p class="small"><strong>Mac.</strong> Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't signed by Apple yet, so the first time, right-click it and choose <strong>Open</strong>, then <strong>Open</strong> again. If macOS offers no Open button, go to <em>System Settings → Privacy &amp; Security</em> and choose <strong>Open Anyway</strong>.</p>
+    <p class="small"><strong>Ubuntu, Debian and similar.</strong> From the folder you downloaded it to:</p>
+    <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ app.files[2].name }}</pre></div>
+    <p class="small"><strong>Other Linux.</strong> Make the AppImage executable and run it (some systems need <code>libfuse2</code>):</p>
+    <div class="code"><pre><span class="prompt">$ </span>chmod +x {{ app.files[3].name }}
+<span class="prompt">$ </span>./{{ app.files[3].name }}</pre></div>
+    <p class="small muted">To check a download, compare <code>shasum -a 256 &lt;file&gt;</code> (Mac) or <code>sha256sum &lt;file&gt;</code> (Linux) with the SHA-256 on the left.</p>
+    {% endcapture %}
+    {% include download.html app="inkbridge" lead=lead install=install %}
+    <p class="small muted" style="margin-top:1.5rem">After installing, open Inkbridge and choose a password for your library. Then connect the tablet with a USB cable to pair it, once. After that it finds the tablet on your Wi-Fi. <a href="{{ '/inkbridge/manual/' | relative_url }}">Full manual →</a></p>
+  </div>
+</section>

@@ -67,6 +67,12 @@ body[data-app="guardian"] {
 }
 [data-theme="dark"] body[data-app="guardian"] { --accent-text: #4cc4dc; }
 
+body[data-app="inkbridge"] {
+  --accent: #8a6440;
+  --accent-2: #b8916a;
+}
+[data-theme="dark"] body[data-app="inkbridge"] { --accent-text: #d9b48b; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body {

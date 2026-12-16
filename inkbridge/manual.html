@@ -1,0 +1,246 @@
+---
+layout: doc
+app: inkbridge
+section: manual
+permalink: /inkbridge/manual/
+title: Manual
+heading: Using Inkbridge
+intro: Installing it, pairing your tablet, reading and adding to your pages, sending documents, turning handwriting into text, and what to do if something goes wrong.
+toc:
+  - { id: install, t: Install }
+  - { id: library, t: Create your library }
+  - { id: pair, t: Pair the tablet }
+  - { id: web, t: The USB web interface, sub: true }
+  - { id: window, t: The window }
+  - { id: reading, t: Reading, sub: true }
+  - { id: sync, t: Keeping up to date, sub: true }
+  - { id: adding, t: Typing and drawing }
+  - { id: sending, t: Send to tablet }
+  - { id: new-docs, t: Sending new documents }
+  - { id: live, t: Live view }
+  - { id: handwriting, t: Handwriting to text }
+  - { id: ai-setup, t: Setting up a service, sub: true }
+  - { id: shortcuts, t: Keyboard shortcuts }
+  - { id: privacy, t: Privacy }
+  - { id: troubleshooting, t: Troubleshooting }
+  - { id: uninstall, t: Upgrading and removing }
+---
+{%- assign app = site.data.apps.inkbridge -%}
+<section>
+  <h2 id="install">Install <a class="anchor" href="#install">#</a></h2>
+  <p>You need a <strong>reMarkable 2</strong>, a <strong>USB cable</strong> (for pairing, once), and a computer running <strong>macOS 12 or later</strong> (Apple silicon or Intel) or <strong>64-bit Linux</strong>. Download the right file from the <a href="{{ '/inkbridge/' | relative_url }}#download">download section</a>.</p>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="apps" %}Mac</h4><p>Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't signed by Apple yet, so the first time, <strong>right-click</strong> (or Control-click) it, choose <strong>Open</strong>, then <strong>Open</strong> again. On recent macOS versions that button may be missing: open <em>System Settings → Privacy &amp; Security</em>, scroll to the line about Inkbridge and choose <strong>Open Anyway</strong>. After that it opens normally.</p></div>
+    <div class="mini"><h4>{% include icon.html name="terminal" %}Linux</h4><p>On Ubuntu, Debian and similar, install the <code>.deb</code> with <code>sudo apt install ./{{ app.files[2].name }}</code>. On other distributions, make the AppImage executable (<code>chmod +x</code>) and run it. Some systems need FUSE 2 for AppImages, for example <code>sudo apt install libfuse2</code>.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="library">Create your library <a class="anchor" href="#library">#</a></h2>
+  <p>The first time you open Inkbridge, it asks you to choose a <strong>password</strong>. Everything it keeps on your computer is encrypted with it: copies of your documents, the pages it draws, the key it uses to reach the tablet and any AI service keys.</p>
+  <p>It then shows a <strong>recovery key</strong>, once. Write it down or keep it in a password manager. If you forget your password, choose <em>Forgot your password?</em> on the unlock screen and enter the recovery key to set a new one.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/unlock.webp' | relative_url }}" alt="The unlock screen asking for the library password" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Each time you start Inkbridge, it asks for your password. The library stays unlocked until you quit.</figcaption>
+  </figure>
+  <div class="callout">
+    {% include icon.html name="alert" %}
+    <div><p>Without the password or the recovery key, nobody can open the library, including you. If you lose both, delete the library (see <a href="#uninstall">Upgrading and removing</a>) and pair again. Your documents are still on the tablet.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="pair">Pair the tablet <a class="anchor" href="#pair">#</a></h2>
+  <ol class="steps">
+    <li><strong>Connect the tablet.</strong> Plug it into the computer with the USB cable and wake it up.</li>
+    <li><strong>Find the tablet's password.</strong> On the tablet, open <em>Settings → General → Help → Copyrights and licenses</em>. The password is shown at the bottom.</li>
+    <li><strong>Type it into Inkbridge.</strong> Then choose <strong>Pair</strong>. The password is used once, to give the tablet Inkbridge's own key, and isn't stored.</li>
+  </ol>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/pair.webp' | relative_url }}" alt="The Pair your tablet dialog with three steps and a field for the tablet's password" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Pairing happens once, over USB.</figcaption>
+  </figure>
+  <p>Pairing also lets the tablet accept connections over Wi-Fi, so afterwards Inkbridge finds it on the same network without the cable. Nothing else is installed or changed on the tablet, and its cloud and update settings stay as you have them.</p>
+
+  <h3 id="web">The USB web interface</h3>
+  <p>To send <a href="#new-docs">new PDFs and EPUBs</a>, Inkbridge uses the tablet's own upload page. Switch it on once: with the cable connected, turn on <em>Settings → Storage → USB web interface</em> on the tablet. The switch can only be changed while the cable is connected, but it stays on afterwards, and Inkbridge then uses it over Wi-Fi too.</p>
+  <p class="small muted">While it's on, any computer connected to the tablet by cable can read and add documents without a password. Everything else in Inkbridge works without it.</p>
+</section>
+
+<section>
+  <h2 id="window">The window <a class="anchor" href="#window">#</a></h2>
+  <p>The bar across the top shows whether the tablet is connected (on Wi-Fi or USB) and when it last synced, with buttons for <strong>Live view</strong>, <strong>Send to tablet</strong>, <strong>Sync</strong> and <strong>Pair again</strong>, and a light/dark switch. Below it, the <strong>library</strong> is on the left and the open document on the right.</p>
+  <figure>
+    <div class="window theme-img">
+      <img class="light-only" src="{{ '/assets/img/inkbridge/notebook-light.webp' | relative_url }}" alt="A notebook open in Inkbridge" width="1000" height="660" loading="lazy">
+      <img class="dark-only" src="{{ '/assets/img/inkbridge/notebook-dark.webp' | relative_url }}" alt="A notebook open in Inkbridge, dark mode" width="1000" height="660" loading="lazy">
+    </div>
+    <figcaption>A notebook open, with the library showing the Work folder.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Folders</strong> work like on the tablet: click one to go in, and use the path above the list to go back.</li>
+    <li><strong>Search titles</strong> finds documents in every folder as you type.</li>
+    <li>The button next to the search box switches between a <strong>list</strong> and <strong>previews</strong>, which use the tablet's own page thumbnails.</li>
+    <li><strong>Hide the library</strong> with the button at the top left or <kbd>⌘</kbd> <kbd>B</kbd> / <kbd>Ctrl</kbd> <kbd>B</kbd>, and drag its edge to make it wider or narrower. Inkbridge remembers your choices.</li>
+  </ul>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/grid.webp' | relative_url }}" alt="The library shown as previews of each notebook's first page" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Previews of the documents in a folder.</figcaption>
+  </figure>
+
+  <h3 id="reading">Reading</h3>
+  <p>Click a document to open it. Notebooks, PDFs and EPUBs are drawn as vector PDF, so handwriting stays sharp at any zoom. Each pen looks like it does on the tablet, highlighter is see-through, and typed text is real text. Your page templates (lines, grids and so on) are drawn under the ink.</p>
+  <ul>
+    <li>Scroll through the pages, or use the page number box and the arrows in the toolbar.</li>
+    <li>Zoom with <strong>−</strong> and <strong>+</strong>.</li>
+    <li>Close the document with <strong>×</strong> next to its title.</li>
+  </ul>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/pdf.webp' | relative_url }}" alt="A PDF with highlighted lines and a handwritten note in the margin" width="1000" height="660" loading="lazy"></div>
+    <figcaption>A PDF with highlights and a handwritten note made on the tablet.</figcaption>
+  </figure>
+
+  <h3 id="sync">Keeping up to date</h3>
+  <p>While Inkbridge is open and the tablet is reachable, it checks for changes every few minutes, and straight away when you plug in the cable. Press <strong>Sync</strong> to check now. Only documents that changed are copied, so it's quick after the first time. The tablet doesn't restart and you can keep writing on it.</p>
+  <p>Documents you delete on the tablet stay in your library, marked as removed from the tablet.</p>
+</section>
+
+<section>
+  <h2 id="adding">Typing and drawing <a class="anchor" href="#adding">#</a></h2>
+  <p>You can add to notebook pages and to PDFs and EPUBs. Choose a tool with the button at the right of the viewer's toolbar: click it to turn the tool on or off, and use the ▾ next to it to switch tools.</p>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="keyboard" %}Write</h4><p>Click on a page and type. Press <kbd>⌘</kbd> <kbd>Enter</kbd> / <kbd>Ctrl</kbd> <kbd>Enter</kbd> or click elsewhere to finish, or <kbd>Esc</kbd> to throw that text away. On the tablet it becomes real typed text that you can edit there.</p></div>
+    <div class="mini"><h4>{% include icon.html name="edit" %}Draw and Highlight</h4><p>Draw with the mouse or trackpad, like the tablet's black fineliner and yellow highlighter. <kbd>⌘</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Z</kbd> takes back the last stroke, and <kbd>Esc</kbd> turns the tool off.</p></div>
+  </div>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/draw.webp' | relative_url }}" alt="A typed note and a drawn tick and circle, outlined in dashed blue" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Additions that haven't been sent yet are outlined in dashed blue. The small × removes one.</figcaption>
+  </figure>
+  <p>Your additions are kept in Inkbridge, safely in the library, until you send them. You can close the document or quit in the meantime. With Write on, click typed text to change it; any addition's × discards it.</p>
+  <div class="callout">
+    {% include icon.html name="info" %}
+    <div><p><strong>Where typed text goes.</strong> The tablet keeps a page's typed text in one column that starts at the top left. So you choose the <em>height</em>, and the text joins that column there. Inkbridge shows the text where the tablet will put it. On a page whose typed text Inkbridge can't read back exactly, Write is turned off and the page says why.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 id="sending">Send to tablet <a class="anchor" href="#sending">#</a></h2>
+  <p>When you're ready, choose <strong>Send to tablet</strong> in the top bar. The number on the button shows how many things are waiting. Inkbridge connects to the tablet, checks everything first, and then shows you a list of what will change before it writes anything.</p>
+  <ul class="checks">
+    <li><strong>It only adds.</strong> A send never changes or removes anything that's already on your pages.</li>
+    <li><strong>It checks before writing.</strong> If a page changed on the tablet since you started, or the document is open on the tablet, or the tablet is in the middle of a cloud sync, Inkbridge doesn't send and tells you why.</li>
+    <li><strong>It keeps a backup</strong>, in your library, of every file it replaces.</li>
+    <li><strong>The tablet doesn't restart.</strong> Its sync service pauses for a moment while the files are written, then the tablet shows the new content. If you use the reMarkable cloud, the tablet syncs the change there straight away.</li>
+  </ul>
+  <p>After a send, your additions are ordinary tablet content, and Inkbridge forgets them as additions.</p>
+  <p class="small muted">Writing to the tablet has been tested on firmware 3.29.1. On another version, Inkbridge warns you once before the first send.</p>
+</section>
+
+<section>
+  <h2 id="new-docs">Sending new documents <a class="anchor" href="#new-docs">#</a></h2>
+  <p>Drop PDF or EPUB files on the window, or choose <em>File → Send to Tablet…</em> (<kbd>⌘</kbd> <kbd>O</kbd> / <kbd>Ctrl</kbd> <kbd>O</kbd>). They're added to the folder you're looking at, outlined until they're sent, and go to the tablet with your next <strong>Send to tablet</strong>.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/inbox.webp' | relative_url }}" alt="A PDF called Bread recipes at the top of the library, outlined and marked not sent yet" width="1000" height="660" loading="lazy"></div>
+    <figcaption>A PDF waiting to be sent.</figcaption>
+  </figure>
+  <ul>
+    <li>Files can be up to 50 MB each. Password-protected PDFs can't be sent.</li>
+    <li>If the same file is already on the tablet, Inkbridge says so.</li>
+    <li>This needs the tablet's <a href="#web">USB web interface</a> switched on.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="live">Live view <a class="anchor" href="#live">#</a></h2>
+  <p>Choose <strong>Live view</strong> to show the tablet's screen in the window, updated about every second as you write. Hide the library and share the Inkbridge window in a video call, and the tablet becomes a whiteboard. Live view only looks: it never changes anything on the tablet. Choose it again to stop.</p>
+</section>
+
+<section>
+  <h2 id="handwriting">Handwriting to text <a class="anchor" href="#handwriting">#</a></h2>
+  <p>Inkbridge can turn the handwriting in a notebook into text, using an AI service you choose. It's off until you <a href="#ai-setup">set it up</a>, and it only runs when you ask.</p>
+  <ol class="steps">
+    <li><strong>Click the icon.</strong> It's right of the notebook's title: a squiggle, an arrow and a text cursor. The cursor becomes a crosshair, and a bar at the bottom explains what to do.</li>
+    <li><strong>Mark the parts you want.</strong> Drag over each one, as many as you like, on any pages. Each stays marked. Or double-click to take the whole notebook.</li>
+    <li><strong>Send them.</strong> Right-click or press <kbd>Esc</kbd>. With nothing marked, this just stops.</li>
+  </ol>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/hw-select.webp' | relative_url }}" alt="Two parts of a page marked with dashed boxes, and instructions in a bar at the bottom" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Two parts of a page marked for conversion.</figcaption>
+  </figure>
+  <p>A thin bar under the toolbar, and a note on the notebook in the library, show progress. You can close the notebook or open another meanwhile. When it's done, the text is on your <strong>clipboard</strong> as Markdown, with headings, lists and paragraphs, and a bar at the bottom says so. Paste it anywhere, or onto a page with <a href="#adding">Write</a>.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/hw-done.webp' | relative_url }}" alt="A bar at the bottom of the window saying the text is on the clipboard" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Done: the text is on the clipboard.</figcaption>
+  </figure>
+  <ul>
+    <li>The <strong>▾</strong> next to the icon lists this session's results. Choose one to copy it again. They're kept in memory only, until you quit.</li>
+    <li>One conversion runs at a time. More than 20 pages asks first, with an estimate of the cost where it's known.</li>
+    <li>The first time you use a service, Inkbridge reminds you that page images will be sent to it.</li>
+  </ul>
+
+  <h3 id="ai-setup">Setting up a service</h3>
+  <p>Open <em>Inkbridge → Settings</em> on a Mac, or <em>File → Settings</em> on Linux (<kbd>⌘</kbd> <kbd>,</kbd> / <kbd>Ctrl</kbd> <kbd>,</kbd>). Choose a service, paste its API key, pick a model and choose <strong>Test</strong>, which sends one small request to check the key. The key is kept in your encrypted library.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/settings.webp' | relative_url }}" alt="The Settings dialog with a choice of AI service, an API key field and a model" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Settings: the service, its key and the model.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Where to get a key</th><th>Good to know</th></tr></thead>
+    <tbody>
+      <tr><td>Claude</td><td>Claude Console (platform.claude.com)</td><td>API use is billed there, separately from a Claude subscription.</td></tr>
+      <tr><td>OpenAI</td><td>platform.openai.com</td><td>The account needs API credit.</td></tr>
+      <tr><td>Grok</td><td>console.x.ai</td><td>The account needs API credit.</td></tr>
+      <tr><td>Gemini</td><td>Google AI Studio (aistudio.google.com)</td><td>On the free tier, Google may use what you send to improve its products, and people may review it. Don't send private notes on the free tier.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Claude has been tested with real notebooks. The other three follow their providers' published APIs but haven't been tried with real accounts yet.</p>
+</section>
+
+<section>
+  <h2 id="shortcuts">Keyboard shortcuts <a class="anchor" href="#shortcuts">#</a></h2>
+  <p>On Linux, use <kbd>Ctrl</kbd> where the Mac uses <kbd>⌘</kbd>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td>Next / previous page</td><td><kbd>→</kbd> or <kbd>Page Down</kbd> &nbsp;/&nbsp; <kbd>←</kbd> or <kbd>Page Up</kbd></td></tr>
+      <tr><td>Show or hide the library</td><td><kbd>⌘</kbd> <kbd>B</kbd></td></tr>
+      <tr><td>Send PDFs or EPUBs to the tablet</td><td><kbd>⌘</kbd> <kbd>O</kbd></td></tr>
+      <tr><td>Settings</td><td><kbd>⌘</kbd> <kbd>,</kbd></td></tr>
+      <tr><td>Finish typing / throw it away</td><td><kbd>⌘</kbd> <kbd>Enter</kbd> &nbsp;/&nbsp; <kbd>Esc</kbd></td></tr>
+      <tr><td>Take back the last stroke</td><td><kbd>⌘</kbd> <kbd>Z</kbd></td></tr>
+      <tr><td>Turn the tool off</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>Handwriting to text: send the marked parts</td><td><kbd>Esc</kbd> or right-click</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="privacy">Privacy <a class="anchor" href="#privacy">#</a></h2>
+  <ul class="checks">
+    <li><strong>No account, no server.</strong> Inkbridge talks only to your tablet, on your network or over the cable.</li>
+    <li><strong>Encrypted on your computer.</strong> Titles, folders and pages are all encrypted with your password. Documents are opened from memory, never written out as temporary files.</li>
+    <li><strong>The tablet only gets a key.</strong> Pairing adds Inkbridge's SSH key to the tablet and nothing else.</li>
+    <li><strong>AI only when you ask.</strong> Handwriting to text sends pictures of the parts you select to the service you chose, and nothing else. No service is set up until you do it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="troubleshooting">Troubleshooting <a class="anchor" href="#troubleshooting">#</a></h2>
+  <div class="table-wrap"><table class="wrap-first">
+    <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>“Tablet not found”</td><td>Wake the tablet. Over Wi-Fi, the tablet and the computer must be on the same network, and some networks (guest or office networks) keep devices apart. Connecting the cable always works.</td></tr>
+      <tr><td>A page shows blank with a warning</td><td>A page in a format Inkbridge can't read yet is shown without its ink, and the document's other pages still show. Please report it, with the tablet's software version.</td></tr>
+      <tr><td>Write does nothing on a page</td><td>Inkbridge only adds typed text to a page whose existing text it can read back exactly. The page says so when that isn't the case.</td></tr>
+      <tr><td>Send to tablet refuses</td><td>It says why. Usually the document is open on the tablet (close it there), or the tablet is in the middle of a cloud sync (wait a moment and try again).</td></tr>
+      <tr><td>The Mac says the app can't be opened</td><td>See <a href="#install">Install</a>: right-click › Open the first time, or <em>Open Anyway</em> in Privacy &amp; Security.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2 id="uninstall">Upgrading and removing <a class="anchor" href="#uninstall">#</a></h2>
+  <p><strong>Upgrading:</strong> install the new version over the old one. Your library is kept.</p>
+  <p><strong>Removing:</strong> delete the app (on Linux, <code>sudo apt remove inkbridge</code> or delete the AppImage). The library is kept separately, in <code>~/Library/Application Support/inkbridge</code> on a Mac or <code>~/.config/inkbridge</code> on Linux. Quit Inkbridge and delete that folder to remove it, or to start over with a new library or a different tablet.</p>
+  <p>To take Inkbridge's key off the tablet, delete the line ending in <code>inkbridge</code> from <code>/home/root/.ssh/authorized_keys</code> on the tablet.</p>
+</section>

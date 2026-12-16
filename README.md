@@ -4,6 +4,7 @@ Home page and download site for:
 
 - **Proton Drive Client**: an unofficial GNOME client for Proton Drive (`/protondrive-client/`)
 - **Guardian**: family screen time, app control and internet filtering for a shared Ubuntu desktop (`/guardian/`)
+- **Inkbridge**: a reMarkable 2 companion for macOS and Linux (`/inkbridge/`)
 
 Each app has an overview (with the download), a manual and an architecture page.
 
@@ -42,3 +43,19 @@ the version, size and SHA-256 in `_data/apps.yml`. For Guardian (once released),
 `file`, `size`, `installed_size`, `sha256`, `arch` and `license` fields as for `pdc`, or let
 the script add them. Guardian ships two packages, so its download box will need a second
 file when it's published.
+
+## Publishing Inkbridge
+
+Inkbridge ships four files (two macOS `.dmg`, a Linux `.deb` and an AppImage), built in the
+Inkbridge repo with `npm run dist:mac` and `npm run dist:linux`. They are attached to a release
+`inkbridge-vX.Y.Z` of this repository:
+
+```sh
+gh release create inkbridge-vX.Y.Z --title "Inkbridge X.Y.Z" --notes "..." \
+  out/Inkbridge-X.Y.Z-mac-arm64.dmg out/Inkbridge-X.Y.Z-mac-x64.dmg \
+  out/Inkbridge-X.Y.Z-linux-amd64.deb out/Inkbridge-X.Y.Z-linux-x86_64.AppImage
+```
+
+Then update `version`, `tag` and each file's `name`, `size` and `sha256` under `inkbridge` in
+`_data/apps.yml`. The screenshots in `assets/img/inkbridge/` come from a made-up demo library
+(handwriting drawn from a Hershey script font), not from a real tablet.

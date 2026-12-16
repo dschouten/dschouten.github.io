@@ -1,0 +1,187 @@
+---
+layout: doc
+app: inkbridge
+section: architecture
+permalink: /inkbridge/architecture/
+title: Architecture
+heading: How Inkbridge works
+intro: One app on your computer that talks straight to the tablet, keeps an encrypted library, draws your pages as PDF and writes your additions back without disturbing the tablet. This page explains the parts in plain terms.
+toc:
+  - { id: overview, t: Overview }
+  - { id: connection, t: Talking to the tablet }
+  - { id: finding, t: Finding the tablet, sub: true }
+  - { id: sync, t: Copying your documents }
+  - { id: drawing, t: Drawing the pages }
+  - { id: writing, t: Writing back }
+  - { id: sending, t: Sending safely, sub: true }
+  - { id: new-docs, t: New documents, sub: true }
+  - { id: live, t: Live view }
+  - { id: vault, t: The encrypted library }
+  - { id: handwriting, t: Handwriting to text }
+  - { id: app, t: The app itself }
+  - { id: testing, t: How it's tested }
+  - { id: not, t: What it deliberately doesn't do }
+---
+<section>
+  <h2 id="overview">Overview <a class="anchor" href="#overview">#</a></h2>
+  <p>A reMarkable 2 is a small Linux computer. It keeps each document as a handful of files: a page file for every page with your strokes and typed text, plus small descriptions of the document and its folder. Inkbridge reads those files over a secure connection, turns them into PDFs you can look at, and when you ask, writes new strokes and text back into them.</p>
+  <p>There are no other moving parts: no cloud service, no server, no program running on the tablet, and no background service on your computer. When you quit Inkbridge, it stops.</p>
+
+  <div class="diagram wide">
+    <svg viewBox="0 0 960 440" role="img" aria-label="Architecture: the reMarkable 2 connects over SSH to Inkbridge's main process, which contains the tablet link, the engine, the encrypted vault and the handwriting tool. The main process serves the window, which has no file or network access. The vault is stored encrypted on disk. The handwriting tool can send selected page images to an AI service.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-accent"/></marker>
+      </defs>
+      <text x="20" y="26" class="t-label">The tablet</text>
+      <rect x="20" y="44" width="220" height="168" rx="16" class="box"/>
+      <text x="40" y="76" class="t">reMarkable 2</text>
+      <text x="40" y="96" class="t-xs">stock software, unchanged</text>
+      <text x="40" y="128" class="t-sm">• your documents</text>
+      <text x="40" y="150" class="t-sm">• page templates</text>
+      <text x="40" y="172" class="t-sm">• its own sync service</text>
+      <text x="40" y="194" class="t-sm">• Inkbridge's SSH key</text>
+
+      <text x="330" y="26" class="t-label">Your computer</text>
+      <rect x="330" y="44" width="380" height="290" rx="18" class="box"/>
+      <text x="350" y="76" class="t">Inkbridge</text>
+      <text x="350" y="96" class="t-xs">main process</text>
+      <rect x="350" y="114" width="165" height="54" rx="10" class="box-accent"/>
+      <text x="432" y="146" text-anchor="middle" class="t-sm" style="font-weight:650">Tablet link</text>
+      <rect x="525" y="114" width="165" height="54" rx="10" class="box-accent"/>
+      <text x="607" y="146" text-anchor="middle" class="t-sm" style="font-weight:650">Engine</text>
+      <rect x="350" y="180" width="165" height="54" rx="10" class="box-accent"/>
+      <text x="432" y="212" text-anchor="middle" class="t-sm" style="font-weight:650">Vault</text>
+      <rect x="525" y="180" width="165" height="54" rx="10" class="box-accent"/>
+      <text x="607" y="212" text-anchor="middle" class="t-sm" style="font-weight:650">Handwriting</text>
+      <rect x="350" y="254" width="340" height="62" rx="10" class="box-solid"/>
+      <text x="520" y="281" text-anchor="middle" class="t-inv">The window</text>
+      <text x="520" y="302" text-anchor="middle" class="t-inv-sm">sandboxed: no files, no network</text>
+
+      <rect x="330" y="370" width="380" height="54" rx="12" class="box"/>
+      <text x="520" y="402" text-anchor="middle" class="t">Encrypted library on disk</text>
+
+      <rect x="790" y="180" width="150" height="54" rx="12" class="box-ext"/>
+      <text x="865" y="205" text-anchor="middle" class="t">AI service</text>
+      <text x="865" y="223" text-anchor="middle" class="t-xs">optional</text>
+
+      <path d="M244 140 H346" class="ln-accent flow" marker-end="url(#a2)" marker-start="url(#a2)"/>
+      <text x="295" y="130" text-anchor="middle" class="t-accent">SSH</text>
+      <text x="295" y="160" text-anchor="middle" class="t-xs">Wi-Fi or USB</text>
+      <path d="M432 236 V250" class="ln" marker-end="url(#a1)"/>
+      <path d="M520 338 V366" class="ln" marker-end="url(#a1)" marker-start="url(#a1)"/>
+      <path d="M694 207 H786" class="ln-dash" marker-end="url(#a1)"/>
+      <text x="740" y="198" text-anchor="middle" class="t-xs">on request</text>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <h2 id="connection">Talking to the tablet <a class="anchor" href="#connection">#</a></h2>
+  <p>Inkbridge uses <strong>SSH</strong>, the standard secure way to connect to another computer, which the tablet supports out of the box. Every connection is encrypted, and both sides prove who they are.</p>
+  <ul>
+    <li><strong>Pairing</strong> happens once, over USB, with the password shown in the tablet's settings. Inkbridge makes a new key just for this tablet, adds it to the tablet's list of allowed keys, and from then on uses that key. The password isn't kept.</li>
+    <li>At the same time it notes the tablet's own <strong>identity key</strong>. Every later connection checks it, so Inkbridge only ever talks to your tablet, never to another device pretending to be it.</li>
+    <li>Where the tablet offers it, pairing also turns on SSH over Wi-Fi. That's the only setting Inkbridge changes. It installs no programs, and the tablet's cloud and update settings stay as you have them.</li>
+  </ul>
+
+  <h3 id="finding">Finding the tablet</h3>
+  <p>Over USB, the tablet always has the same address, so Inkbridge simply watches for the cable. On Wi-Fi it tries, in order: the address it last saw, the tablet's network name, and finally a quick look around your local network. Whatever answers must show the paired tablet's identity key. Some guest and office networks keep devices from seeing each other; the cable still works there.</p>
+</section>
+
+<section>
+  <h2 id="sync">Copying your documents <a class="anchor" href="#sync">#</a></h2>
+  <p>Every few minutes while the app is open, and whenever you press Sync, Inkbridge asks the tablet for a list of its document files with their sizes and dates. It compares that with what it already has and copies <strong>only the files that changed</strong>, straight into memory and then into the encrypted library. Nothing on the tablet is touched, and you can keep writing while it happens.</p>
+  <p>It also keeps the tablet's page thumbnails, for the previews in the library, and the tablet's page templates, so lined and grid pages look right. The templates are read from your own tablet and stay in your library; Inkbridge doesn't ship any.</p>
+</section>
+
+<section>
+  <h2 id="drawing">Drawing the pages <a class="anchor" href="#drawing">#</a></h2>
+  <p>The tablet stores each page in its own compact file format (known as <code>.rm</code> version 6). Inkbridge's <strong>engine</strong> reads it: layers, every stroke with its pen, colour, width and pressure, highlights, and typed text with its formatting.</p>
+  <p>It then draws each page as a <strong>vector PDF</strong>, so it stays sharp at any zoom:</p>
+  <ul>
+    <li>each pen has its own look, as on the tablet, following the pressure and width of your strokes, with a see-through highlighter and textured pencil and brush;</li>
+    <li>the page template is drawn under the ink, and the eraser removes only ink;</li>
+    <li>typed text becomes real PDF text;</li>
+    <li>for PDFs and EPUBs, your marks are drawn over the original pages.</li>
+  </ul>
+  <p>The finished PDF is stored in the library, and the window shows it with PDF.js, the PDF viewer used in Firefox.</p>
+</section>
+
+<section>
+  <h2 id="writing">Writing back <a class="anchor" href="#writing">#</a></h2>
+  <p>Typed text and drawings you add in Inkbridge are kept as notes in the library until you send them. When you do, the engine adds them to the tablet's own page files: typed text as real tablet text, drawings as fineliner or highlighter strokes, exactly as the tablet would have stored them.</p>
+  <p>Before changing any file, the engine checks that it understands it completely: it reads the file and writes it out again, and the result must match the original <strong>byte for byte</strong>. Parts of the file it doesn't recognise are kept exactly as they were. If anything doesn't match, that document isn't sent and the app says why. This is what lets Inkbridge work across tablet software versions without a fixed list of “supported” ones.</p>
+
+  <h3 id="sending">Sending safely</h3>
+  <p>The tablet's reading app doesn't watch its files for changes. When something new arrives from the reMarkable cloud, the tablet's <em>sync service</em> tells the reading app which documents changed. Inkbridge does the same thing, briefly taking the sync service's place, so the new content appears <strong>without restarting the tablet</strong>:</p>
+  <ol class="steps">
+    <li><strong>Check.</strong> Each document still matches the version your additions were based on; none is open on the tablet; the sync service isn't in the middle of a cloud sync; and the tablet's software still describes the change message the way Inkbridge expects. If any check fails, nothing is written.</li>
+    <li><strong>Back up.</strong> The files that will change are copied into the library.</li>
+    <li><strong>Pause.</strong> The tablet's sync service is stopped for a moment.</li>
+    <li><strong>Write.</strong> Each file is written under a temporary name, then swapped into place, so a file is never half-written. Changed pages get a new thumbnail too.</li>
+    <li><strong>Announce.</strong> Inkbridge tells the reading app which documents changed, the same way the sync service does.</li>
+    <li><strong>Restart.</strong> The sync service is started again. This always happens, even if something went wrong in between. If you use the reMarkable cloud, it then syncs the change there too.</li>
+  </ol>
+  <p>A send only ever <em>adds</em>. It never changes or removes what's already on your pages.</p>
+
+  <h3 id="new-docs">New documents</h3>
+  <p>New PDFs and EPUBs go in through the tablet's own upload page (the USB web interface), just as if you'd used it in a browser. The tablet then files and converts them itself, as it does for any upload.</p>
+</section>
+
+<section>
+  <h2 id="live">Live view <a class="anchor" href="#live">#</a></h2>
+  <p>The tablet only saves a page every so often while you write, which is too slow to follow along. So live view reads the <strong>screen image</strong> instead: about once a second, over the same SSH connection, Inkbridge copies the picture the tablet is showing from the memory of its display program. Nothing is installed and nothing is changed; it only reads.</p>
+  <p>Where the screen image sits in memory is an internal detail of the tablet's software, so every frame is checked. If the screen can't be read, live view falls back to showing the open document as last saved, with a note. Live frames stay in memory only.</p>
+</section>
+
+<section>
+  <h2 id="vault">The encrypted library <a class="anchor" href="#vault">#</a></h2>
+  <p>Everything Inkbridge keeps lives in one encrypted store, the <strong>vault</strong>:</p>
+  <ul>
+    <li>Your password is turned into a key with <strong>Argon2id</strong>, a method designed to make guessing passwords slow and expensive. That key unlocks a random <em>master key</em>. The recovery key unlocks the same master key, which is why it can reset a forgotten password, and why changing the password doesn't mean re-encrypting everything.</li>
+    <li>Every item is a separate file with a random name, encrypted and protected against tampering with <strong>XChaCha20-Poly1305</strong>, a modern cipher. The list of what's what (titles, folders, which file belongs to which page) is itself encrypted. Someone with your disk sees only random names and sizes.</li>
+    <li>The tablet's SSH key and any AI service keys are kept in the vault too.</li>
+    <li>While unlocked, decrypted data stays in memory. PDFs go to the viewer from memory, never through temporary files.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="handwriting">Handwriting to text <a class="anchor" href="#handwriting">#</a></h2>
+  <p>When you mark parts of a notebook, the window draws just those parts as pictures, large enough to read clearly but no larger than needed, and hands them to the main process. The main process sends them, a few at a time, to the AI service you chose, using your key from the vault. It asks for the text back as Markdown, puts the combined result on your clipboard and keeps a copy in memory for the ▾ list until you quit.</p>
+  <ul>
+    <li>Your API key never reaches the window. Only the main process can use it, and only to talk to that service.</li>
+    <li>Only the parts you marked are sent, only when you ask, and nothing is written to disk or to the tablet.</li>
+    <li>Each service is a small adapter: Claude through Anthropic's official library, and OpenAI, Grok and Gemini through their published web APIs.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="app">The app itself <a class="anchor" href="#app">#</a></h2>
+  <p>Inkbridge is built with <strong>Electron</strong> and <strong>TypeScript</strong>, so one codebase behaves the same on macOS and Linux. It's split in two, as Electron recommends:</p>
+  <div class="cards-2">
+    <div class="mini"><h4>{% include icon.html name="server" %}Main process</h4><p>Everything that touches the tablet, the disk or the network: the tablet link, the engine, the vault, the scheduler that syncs every few minutes, and the AI service adapters.</p></div>
+    <div class="mini"><h4>{% include icon.html name="shield" %}The window</h4><p>Runs sandboxed, with no access to files or the network. It asks the main process for what it needs through a short list of allowed requests, and only from Inkbridge's own page.</p></div>
+  </div>
+  <p>The packages bundle everything they need, with no Python or other runtime to install. The Mac app isn't signed by Apple yet, which is why macOS asks before opening it the first time.</p>
+</section>
+
+<section>
+  <h2 id="testing">How it's tested <a class="anchor" href="#testing">#</a></h2>
+  <ul>
+    <li>Automated tests cover the engine, the vault, syncing, sending and the handwriting tool, using real page files and documents.</li>
+    <li>The page-file reader is compared against <code>rmscene</code>, an independent open-source reader written in Python, used only during testing and never shipped.</li>
+    <li>The final test is the tablet itself: writing back has been tested on a real reMarkable 2 running software version 3.29.1.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 id="not">What it deliberately doesn't do <a class="anchor" href="#not">#</a></h2>
+  <ul>
+    <li><strong>No cloud.</strong> No account, no server, no copy of your notes anywhere but your computer and your tablet.</li>
+    <li><strong>No background service.</strong> Closing the window quits the app. Syncing happens only while it's open.</li>
+    <li><strong>No changes to the tablet's software.</strong> Only an SSH key is added, and you can remove it.</li>
+    <li><strong>No rewriting of your pages.</strong> Sends only add, and every replaced file is backed up first.</li>
+    <li><strong>One tablet per library.</strong> Inkbridge pairs with one reMarkable 2. For another tablet, start a new library.</li>
+  </ul>
+</section>
