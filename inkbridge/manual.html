@@ -63,6 +63,7 @@ toc:
     <div class="window"><img src="{{ '/assets/img/inkbridge/pair.webp' | relative_url }}" alt="The Pair your tablet dialog with three steps and a field for the tablet's password" width="1000" height="660" loading="lazy"></div>
     <figcaption>Pairing happens once, over USB.</figcaption>
   </figure>
+  <p>Inkbridge opens this dialog by itself the first time. To pair later, choose <strong>Settings › General › Pair…</strong>, which works while no tablet is paired.</p>
   <p>Pairing also lets the tablet accept connections over Wi-Fi, so afterwards Inkbridge finds it on the same network without the cable. Nothing else is installed or changed on the tablet, and its cloud and update settings stay as you have them.</p>
 
   <h3 id="web">The USB web interface</h3>
@@ -72,7 +73,7 @@ toc:
 
 <section>
   <h2 id="window">The window <a class="anchor" href="#window">#</a></h2>
-  <p>The bar across the top shows whether the tablet is connected (on Wi-Fi or USB) and when it last synced, with buttons for <strong>Live view</strong>, <strong>Send to tablet</strong>, <strong>Sync</strong> and <strong>Pair again</strong>, and a light/dark switch. Below it, the <strong>library</strong> is on the left and the open document on the right.</p>
+  <p>The bar across the top shows a Wi-Fi and a USB icon, solid while the tablet is connected that way, and buttons for <strong>Live view</strong>, <strong>Send to tablet</strong> (with a count of what's waiting), <strong>Sync</strong> and a light/dark switch. Below it, the <strong>library</strong> is on the left, with when it last synced beside the folder name, and the open document on the right.</p>
   <figure>
     <div class="window theme-img">
       <img class="light-only" src="{{ '/assets/img/inkbridge/notebook-light.webp' | relative_url }}" alt="A notebook open in Inkbridge" width="1000" height="660" loading="lazy">
@@ -288,5 +289,6 @@ toc:
   <h2 id="uninstall">Upgrading and removing <a class="anchor" href="#uninstall">#</a></h2>
   <p><strong>Upgrading:</strong> install the new version over the old one. Your library is kept.</p>
   <p><strong>Removing:</strong> press Disconnect for each connected AI app in Settings › AI agents, choose Quit Inkbridge in the menu bar, then delete the app (on Linux, <code>sudo apt remove inkbridge</code> or delete the AppImage). The library is kept separately, in <code>~/Library/Application Support/inkbridge</code> on a Mac or <code>~/.config/inkbridge</code> on Linux. Quit Inkbridge and delete that folder to remove it, or to start over with a new library or a different tablet.</p>
-  <p>To take Inkbridge's key off the tablet, delete the line ending in <code>inkbridge</code> from <code>/home/root/.ssh/authorized_keys</code> on the tablet.</p>
+  <p><strong>Unpairing, or moving to another tablet:</strong> choose <strong>Settings › General › Unpair device…</strong>. Inkbridge takes its key off the tablet, takes itself out of connected AI apps, and deletes its library on this computer; nothing on the tablet is changed or deleted. If the tablet can't be reached, the library is deleted anyway and the key stays on that tablet, which does no harm. Inkbridge then starts as new, ready to pair.</p>
+  <p>To take Inkbridge's key off a tablet by hand, delete the line ending in <code>inkbridge</code> from <code>/home/root/.ssh/authorized_keys</code> on the tablet.</p>
 </section>
