@@ -5,7 +5,7 @@ section: manual
 permalink: /inkbridge/manual/
 title: Manual
 heading: Using Inkbridge
-intro: Installing it, pairing your tablet, reading and adding to your pages, sending documents, turning handwriting into text, and what to do if something goes wrong.
+intro: Installing it, pairing your tablet, reading and adding to your pages, sending documents, turning handwriting into text, letting AI agents use your notebooks, and what to do if something goes wrong.
 toc:
   - { id: install, t: Install }
   - { id: library, t: Create your library }
@@ -14,12 +14,15 @@ toc:
   - { id: window, t: The window }
   - { id: reading, t: Reading, sub: true }
   - { id: sync, t: Keeping up to date, sub: true }
+  - { id: tray, t: In the menu bar, sub: true }
   - { id: adding, t: Typing and drawing }
   - { id: sending, t: Send to tablet }
   - { id: new-docs, t: Sending new documents }
   - { id: live, t: Live view }
   - { id: handwriting, t: Handwriting to text }
   - { id: ai-setup, t: Setting up a service, sub: true }
+  - { id: agents, t: AI agents }
+  - { id: activity, t: Activity and Undo, sub: true }
   - { id: shortcuts, t: Keyboard shortcuts }
   - { id: privacy, t: Privacy }
   - { id: troubleshooting, t: Troubleshooting }
@@ -103,6 +106,13 @@ toc:
   <h3 id="sync">Keeping up to date</h3>
   <p>While Inkbridge is open and the tablet is reachable, it checks for changes every few minutes, and straight away when you plug in the cable. Press <strong>Sync</strong> to check now. Only documents that changed are copied, so it's quick after the first time. The tablet doesn't restart and you can keep writing on it.</p>
   <p>Documents you delete on the tablet stay in your library, marked as removed from the tablet.</p>
+
+  <h3 id="tray">In the menu bar</h3>
+  <p>Closing the window doesn't quit Inkbridge: it keeps running in the menu bar on a Mac, or the system tray on Linux, so it keeps syncing and <a href="#agents">AI agents</a> can still reach it. Click its icon to open the window again, check the tablet, sync, or switch agents on or off. Choose <strong>Quit Inkbridge</strong> there to stop it.</p>
+  <ul>
+    <li><strong>Lock Inkbridge</strong> (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>L</kbd>) closes the library without quitting. Your password opens it again.</li>
+    <li><strong>Settings › General › Open Inkbridge when I log in</strong> starts it when you log in. It shows the unlock window, since the password is never stored.</li>
+  </ul>
 </section>
 
 <section>
@@ -179,7 +189,7 @@ toc:
   </ul>
 
   <h3 id="ai-setup">Setting up a service</h3>
-  <p>Open <em>Inkbridge → Settings</em> on a Mac, or <em>File → Settings</em> on Linux (<kbd>⌘</kbd> <kbd>,</kbd> / <kbd>Ctrl</kbd> <kbd>,</kbd>). Choose a service, paste its API key, pick a model and choose <strong>Test</strong>, which sends one small request to check the key. The key is kept in your encrypted library.</p>
+  <p>Open <em>Inkbridge → Settings</em> on a Mac, or <em>File → Settings</em> on Linux (<kbd>⌘</kbd> <kbd>,</kbd> / <kbd>Ctrl</kbd> <kbd>,</kbd>), and choose the <strong>Handwriting to text</strong> tab. Choose a service, paste its API key, pick a model and choose <strong>Test</strong>, which sends one small request to check the key. The key is kept in your encrypted library.</p>
   <figure>
     <div class="window"><img src="{{ '/assets/img/inkbridge/settings.webp' | relative_url }}" alt="The Settings dialog with a choice of AI service, an API key field and a model" width="1000" height="660" loading="lazy"></div>
     <figcaption>Settings: the service, its key and the model.</figcaption>
@@ -197,6 +207,38 @@ toc:
 </section>
 
 <section>
+  <h2 id="agents">AI agents <a class="anchor" href="#agents">#</a></h2>
+  <p>AI apps on your computer, such as <strong>Claude Desktop</strong>, <strong>Claude Code</strong> or <strong>Cursor</strong>, can use your notebooks through Inkbridge. Ask one “What did we decide in last week's meeting notes?” or “Make me a packing list notebook” and it reads your pages or writes to the tablet. Inkbridge offers this as an MCP server, the standard way AI apps connect to tools. It's off until you connect an app.</p>
+  <ol class="steps">
+    <li><strong>Open Settings › AI agents.</strong> Inkbridge lists the AI apps it finds on your computer.</li>
+    <li><strong>Click Connect</strong> next to one. Inkbridge adds itself to that app's settings and switches agents on. Your other settings in that app are kept, with a backup of the file beside it.</li>
+    <li><strong>Restart the app</strong> (Claude Desktop: <kbd>⌘</kbd> <kbd>Q</kbd> and open it again; Claude Code: start a new session) and ask away.</li>
+  </ol>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/agents.webp' | relative_url }}" alt="Settings, AI agents tab: Claude Desktop connected, Claude Code with a Connect button, and a tree of folders agents can see" width="1000" height="660" loading="lazy"></div>
+    <figcaption>Settings › AI agents: connected apps and what they can see.</figcaption>
+  </figure>
+  <p><strong>What agents can see:</strong> your whole library by default. Untick a folder in the tree to hide it, and its subfolders with it. Agents see pages as pictures, with any typed text.</p>
+  <p><strong>What agents can add:</strong> new notebooks (at the top level unless they name a folder), new pages at the end of a notebook, and typed text on existing pages, with headings, bullets and checkboxes. They can't change or delete anything.</p>
+  <ul>
+    <li><strong>New notebooks and pages go to the tablet by themselves</strong>, as soon as the tablet is free: reachable, not syncing with the cloud, and the notebook not open on it. New notebooks also need the <a href="#web">USB web interface</a>, as for sending files.</li>
+    <li><strong>Text on existing pages waits for you.</strong> It shows outlined in dashed blue, like your own additions, and goes with <a href="#sending">Send to tablet</a>. To keep agents from adding to your pages at all, untick <em>Agents may add text to existing pages</em>.</li>
+    <li>Agents only connect from your own computer, with a secret key that Connect gives them, and only while Inkbridge is running and unlocked. <strong>New key</strong> cuts off every agent using the old one and gives the connected apps the new one.</li>
+  </ul>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/agent-text.webp' | relative_url }}" alt="A notebook page with handwriting and, below it, a checklist added by an agent, outlined in dashed blue because it hasn't been sent yet" width="1000" height="660" loading="lazy"></div>
+    <figcaption>A checklist an agent added, waiting for Send to tablet.</figcaption>
+  </figure>
+
+  <h3 id="activity">Activity and Undo</h3>
+  <p>Choose <strong>Activity</strong> in Settings › AI agents to see what agents read and added in the last 30 days, which app did it, and whether each addition is waiting, on the tablet or undone. Hover over an addition to see its text. <strong>Undo</strong> takes back anything that hasn't reached the tablet yet. The menu bar menu and the Send dialog also say when agent changes are waiting, and why.</p>
+  <figure>
+    <div class="window"><img src="{{ '/assets/img/inkbridge/activity.webp' | relative_url }}" alt="The activity list: an agent listed the library, read a notebook and added text to it, with an Undo button" width="1000" height="660" loading="lazy"></div>
+    <figcaption>The activity list, with Undo for an addition not sent yet.</figcaption>
+  </figure>
+</section>
+
+<section>
   <h2 id="shortcuts">Keyboard shortcuts <a class="anchor" href="#shortcuts">#</a></h2>
   <p>On Linux, use <kbd>Ctrl</kbd> where the Mac uses <kbd>⌘</kbd>.</p>
   <div class="table-wrap"><table>
@@ -206,6 +248,7 @@ toc:
       <tr><td>Show or hide the library</td><td><kbd>⌘</kbd> <kbd>B</kbd></td></tr>
       <tr><td>Send PDFs or EPUBs to the tablet</td><td><kbd>⌘</kbd> <kbd>O</kbd></td></tr>
       <tr><td>Settings</td><td><kbd>⌘</kbd> <kbd>,</kbd></td></tr>
+      <tr><td>Lock Inkbridge</td><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>L</kbd></td></tr>
       <tr><td>Finish typing / throw it away</td><td><kbd>⌘</kbd> <kbd>Enter</kbd> &nbsp;/&nbsp; <kbd>Esc</kbd></td></tr>
       <tr><td>Take back the last stroke</td><td><kbd>⌘</kbd> <kbd>Z</kbd></td></tr>
       <tr><td>Turn the tool off</td><td><kbd>Esc</kbd></td></tr>
@@ -221,6 +264,7 @@ toc:
     <li><strong>Encrypted on your computer.</strong> Titles, folders and pages are all encrypted with your password. Documents are opened from memory, never written out as temporary files.</li>
     <li><strong>The tablet only gets a key.</strong> Pairing adds Inkbridge's SSH key to the tablet and nothing else.</li>
     <li><strong>AI only when you ask.</strong> Handwriting to text sends pictures of the parts you select to the service you chose, and nothing else. No service is set up until you do it.</li>
+    <li><strong>Agents only from your computer.</strong> AI apps connect through a local connection that needs a secret key, never over the network. What they read goes to the AI service behind that app, under that app's own terms. Hide folders you don't want them to see.</li>
   </ul>
 </section>
 
@@ -233,6 +277,8 @@ toc:
       <tr><td>A page shows blank with a warning</td><td>A page in a format Inkbridge can't read yet is shown without its ink, and the document's other pages still show. Please report it, with the tablet's software version.</td></tr>
       <tr><td>Write does nothing on a page</td><td>Inkbridge only adds typed text to a page whose existing text it can read back exactly. The page says so when that isn't the case.</td></tr>
       <tr><td>Send to tablet refuses</td><td>It says why. Usually the document is open on the tablet (close it there), or the tablet is in the middle of a cloud sync (wait a moment and try again).</td></tr>
+      <tr><td>An AI app can't reach Inkbridge</td><td>Inkbridge must be running (in the menu bar is enough) and unlocked, with agents switched on. Restart the AI app after connecting it. If it still fails, press Disconnect and Connect again in Settings › AI agents.</td></tr>
+      <tr><td>An agent's notebook or page hasn't reached the tablet</td><td>Open Settings › AI agents › Activity, or the menu bar menu: it says why it's waiting. Usually the notebook is open on the tablet, or the USB web interface is off (for new notebooks).</td></tr>
       <tr><td>The Mac says the app can't be opened</td><td>See <a href="#install">Install</a>: right-click › Open the first time, or <em>Open Anyway</em> in Privacy &amp; Security.</td></tr>
     </tbody>
   </table></div>
@@ -241,6 +287,6 @@ toc:
 <section>
   <h2 id="uninstall">Upgrading and removing <a class="anchor" href="#uninstall">#</a></h2>
   <p><strong>Upgrading:</strong> install the new version over the old one. Your library is kept.</p>
-  <p><strong>Removing:</strong> delete the app (on Linux, <code>sudo apt remove inkbridge</code> or delete the AppImage). The library is kept separately, in <code>~/Library/Application Support/inkbridge</code> on a Mac or <code>~/.config/inkbridge</code> on Linux. Quit Inkbridge and delete that folder to remove it, or to start over with a new library or a different tablet.</p>
+  <p><strong>Removing:</strong> press Disconnect for each connected AI app in Settings › AI agents, choose Quit Inkbridge in the menu bar, then delete the app (on Linux, <code>sudo apt remove inkbridge</code> or delete the AppImage). The library is kept separately, in <code>~/Library/Application Support/inkbridge</code> on a Mac or <code>~/.config/inkbridge</code> on Linux. Quit Inkbridge and delete that folder to remove it, or to start over with a new library or a different tablet.</p>
   <p>To take Inkbridge's key off the tablet, delete the line ending in <code>inkbridge</code> from <code>/home/root/.ssh/authorized_keys</code> on the tablet.</p>
 </section>

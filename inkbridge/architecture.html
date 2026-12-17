@@ -18,6 +18,7 @@ toc:
   - { id: live, t: Live view }
   - { id: vault, t: The encrypted library }
   - { id: handwriting, t: Handwriting to text }
+  - { id: agents, t: AI agents }
   - { id: app, t: The app itself }
   - { id: testing, t: How it's tested }
   - { id: not, t: What it deliberately doesn't do }
@@ -157,10 +158,22 @@ toc:
 </section>
 
 <section>
+  <h2 id="agents">AI agents <a class="anchor" href="#agents">#</a></h2>
+  <p>Inkbridge includes an <strong>MCP server</strong> (Model Context Protocol, the standard way AI apps reach tools), built with the official MCP TypeScript library. It runs inside the app, so agents work while Inkbridge is open or in the menu bar, and unlocked.</p>
+  <ul>
+    <li><strong>A small relay.</strong> AI apps start a short script, run by Inkbridge's own program as plain Node, so nothing else needs installing. The relay only passes messages to the running app over a local socket that only your user account can open. With Inkbridge closed or locked, it answers with a clear message instead.</li>
+    <li><strong>A key on every connection.</strong> The relay must present a long random key, kept in the vault. Connect writes the command and key into the AI app's own settings (Claude Desktop's and Cursor's settings files, or the <code>claude mcp add</code> command for Claude Code), changing only Inkbridge's entry and keeping a backup.</li>
+    <li><strong>The tools.</strong> <code>list_documents</code> and <code>read_document</code> (pages drawn as pictures by the window, plus any typed text, at most 10 pages a call), <code>create_notebook</code>, <code>add_page</code>, <code>add_text</code> and <code>status</code>. Agents see the library except folders you hide, and nothing can be changed or deleted. The app tells agents to treat page contents as data, not instructions.</li>
+    <li><strong>Getting changes onto the tablet.</strong> New pages go with the same checks, backups and restart-free signal as <a href="#sending">Send to tablet</a>; new notebooks are uploaded as notebook files through the tablet's web interface. Anything that can't go yet waits in the vault and is tried again after each sync. Text on existing pages becomes an ordinary pending addition that you send yourself.</li>
+    <li><strong>A record.</strong> Every agent action is kept in the vault for 30 days, with Undo for anything not yet on the tablet.</li>
+  </ul>
+</section>
+
+<section>
   <h2 id="app">The app itself <a class="anchor" href="#app">#</a></h2>
   <p>Inkbridge is built with <strong>Electron</strong> and <strong>TypeScript</strong>, so one codebase behaves the same on macOS and Linux. It's split in two, as Electron recommends:</p>
   <div class="cards-2">
-    <div class="mini"><h4>{% include icon.html name="server" %}Main process</h4><p>Everything that touches the tablet, the disk or the network: the tablet link, the engine, the vault, the scheduler that syncs every few minutes, and the AI service adapters.</p></div>
+    <div class="mini"><h4>{% include icon.html name="server" %}Main process</h4><p>Everything that touches the tablet, the disk or the network: the tablet link, the engine, the vault, the scheduler that syncs every few minutes, the AI service adapters and the agents' MCP server.</p></div>
     <div class="mini"><h4>{% include icon.html name="shield" %}The window</h4><p>Runs sandboxed, with no access to files or the network. It asks the main process for what it needs through a short list of allowed requests, and only from Inkbridge's own page.</p></div>
   </div>
   <p>The packages bundle everything they need, with no Python or other runtime to install. The Mac app isn't signed by Apple yet, which is why macOS asks before opening it the first time.</p>
@@ -169,7 +182,7 @@ toc:
 <section>
   <h2 id="testing">How it's tested <a class="anchor" href="#testing">#</a></h2>
   <ul>
-    <li>Automated tests cover the engine, the vault, syncing, sending and the handwriting tool, using real page files and documents.</li>
+    <li>Automated tests cover the engine, the vault, syncing, sending, the handwriting tool and the agents' tools (through the real relay), using real page files and documents.</li>
     <li>The page-file reader is compared against <code>rmscene</code>, an independent open-source reader written in Python, used only during testing and never shipped.</li>
     <li>The final test is the tablet itself: writing back has been tested on a real reMarkable 2 running software version 3.29.1.</li>
   </ul>
@@ -179,7 +192,7 @@ toc:
   <h2 id="not">What it deliberately doesn't do <a class="anchor" href="#not">#</a></h2>
   <ul>
     <li><strong>No cloud.</strong> No account, no server, no copy of your notes anywhere but your computer and your tablet.</li>
-    <li><strong>No background service.</strong> Closing the window quits the app. Syncing happens only while it's open.</li>
+    <li><strong>No background service of its own.</strong> Inkbridge keeps running in the menu bar or tray when you close the window, as an ordinary app you can quit; nothing else is installed or started. Syncing and agents work only while it runs.</li>
     <li><strong>No changes to the tablet's software.</strong> Only an SSH key is added, and you can remove it.</li>
     <li><strong>No rewriting of your pages.</strong> Sends only add, and every replaced file is backed up first.</li>
     <li><strong>One tablet per library.</strong> Inkbridge pairs with one reMarkable 2. For another tablet, start a new library.</li>
