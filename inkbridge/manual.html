@@ -33,7 +33,7 @@ toc:
   <h2 id="install">Install <a class="anchor" href="#install">#</a></h2>
   <p>You need a <strong>reMarkable 2</strong>, a <strong>USB cable</strong> (for pairing, once), and a computer running <strong>macOS 12 or later</strong> (Apple silicon or Intel) or <strong>64-bit Linux</strong>. Download the right file from the <a href="{{ '/inkbridge/' | relative_url }}#download">download section</a>.</p>
   <div class="cards-2">
-    <div class="mini"><h4>{% include icon.html name="apps" %}Mac</h4><p>Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't signed by Apple yet, so the first time, <strong>right-click</strong> (or Control-click) it, choose <strong>Open</strong>, then <strong>Open</strong> again. On recent macOS versions that button may be missing: open <em>System Settings → Privacy &amp; Security</em>, scroll to the line about Inkbridge and choose <strong>Open Anyway</strong>. After that it opens normally.</p></div>
+    <div class="mini"><h4>{% include icon.html name="apps" %}Mac</h4><p>Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't notarized by Apple yet, so the first time you open it, macOS says it <em>could not verify</em> that Inkbridge is free of malware. Choose <strong>Done</strong>, open <em>System Settings → Privacy &amp; Security</em>, scroll to the line about Inkbridge, choose <strong>Open Anyway</strong> and confirm. (On older macOS, right-click it, choose <strong>Open</strong>, then <strong>Open</strong> again.) After that it opens normally.</p></div>
     <div class="mini"><h4>{% include icon.html name="terminal" %}Linux</h4><p>On Ubuntu, Debian and similar, install the <code>.deb</code> with <code>sudo apt install ./{{ app.files[2].name }}</code>. On other distributions, make the AppImage executable (<code>chmod +x</code>) and run it. Some systems need FUSE 2 for AppImages, for example <code>sudo apt install libfuse2</code>.</p></div>
   </div>
 </section>
@@ -280,7 +280,8 @@ toc:
       <tr><td>Send to tablet refuses</td><td>It says why. Usually the document is open on the tablet (close it there), or the tablet is in the middle of a cloud sync (wait a moment and try again).</td></tr>
       <tr><td>An AI app can't reach Inkbridge</td><td>Inkbridge must be running (in the menu bar is enough) and unlocked, with agents switched on. Restart the AI app after connecting it. If it still fails, press Disconnect and Connect again in Settings › AI agents.</td></tr>
       <tr><td>An agent's notebook or page hasn't reached the tablet</td><td>Open Settings › AI agents › Activity, or the menu bar menu: it says why it's waiting. Usually the notebook is open on the tablet, or the USB web interface is off (for new notebooks).</td></tr>
-      <tr><td>The Mac says the app can't be opened</td><td>See <a href="#install">Install</a>: right-click › Open the first time, or <em>Open Anyway</em> in Privacy &amp; Security.</td></tr>
+      <tr><td>The Mac says it could not verify the app</td><td>See <a href="#install">Install</a>: <em>Open Anyway</em> in Privacy &amp; Security, the first time.</td></tr>
+      <tr><td>The Mac says the app is damaged</td><td>That copy is version 0.2.1 or earlier, whose Mac builds weren't fully signed. Download the current version.</td></tr>
     </tbody>
   </table></div>
 </section>

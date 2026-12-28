@@ -177,7 +177,7 @@ description: Inkbridge brings the notebooks, PDFs and EPUBs on a reMarkable 2 to
   <div class="wrap">
     {% capture lead %}For macOS 12 or later on Apple silicon or Intel, and for 64-bit Linux. One reMarkable 2 per library; a USB cable is needed once, for pairing.{% endcapture %}
     {% capture install %}
-    <p class="small"><strong>Mac.</strong> Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't signed by Apple yet, so the first time, right-click it and choose <strong>Open</strong>, then <strong>Open</strong> again. If macOS offers no Open button, go to <em>System Settings → Privacy &amp; Security</em> and choose <strong>Open Anyway</strong>.</p>
+    <p class="small"><strong>Mac.</strong> Open the <code>.dmg</code> and drag Inkbridge to Applications. The app isn't notarized by Apple yet, so the first time, macOS says it could not verify it: choose <strong>Done</strong>, then in <em>System Settings → Privacy &amp; Security</em> choose <strong>Open Anyway</strong>.</p>
     <p class="small"><strong>Ubuntu, Debian and similar.</strong> From the folder you downloaded it to:</p>
     <div class="code"><pre><span class="prompt">$ </span>sudo apt install ./{{ app.files[2].name }}</pre></div>
     <p class="small"><strong>Other Linux.</strong> Make the AppImage executable and run it (some systems need <code>libfuse2</code>):</p>
