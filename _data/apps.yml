@@ -61,26 +61,26 @@ inkbridge:
   arch: Apple silicon and Intel Macs; x86-64 Linux
   license: MIT
   available: true
-  version: 0.2.2
-  tag: inkbridge-v0.2.2
+  version: 0.2.3
+  tag: inkbridge-v0.2.3
   files:
-  - name: Inkbridge-0.2.2-mac-arm64.dmg
+  - name: Inkbridge-0.2.3-mac-arm64.dmg
     label: macOS · Apple silicon
     button: Mac (Apple silicon)
     size: 125.6 MB
-    sha256: ae0b0859a6c4d81d9a09801926e9b2dee841eb6e8fbacf3d4d80d16a34533d6f
-  - name: Inkbridge-0.2.2-mac-x64.dmg
+    sha256: 2cda1ef57b1402ff1df64e8c5bcdf5868b1b2f95051c509e38a803753aeecd35
+  - name: Inkbridge-0.2.3-mac-x64.dmg
     label: macOS · Intel
     button: Mac (Intel)
     size: 132.8 MB
-    sha256: 09615ba43b3a000bfc983998649a304ed2b346a88371baaa0da5b3fe7b0c48e1
-  - name: Inkbridge-0.2.2-linux-amd64.deb
+    sha256: e89d237aad60ef0352aee371ebfa9c631b04e44a336b5a1f08dff9c9194b6fcb
+  - name: Inkbridge-0.2.3-linux-amd64.deb
     label: Ubuntu, Debian and similar
     button: Linux .deb
     size: 106.2 MB
-    sha256: 123ed492defbfec002ad93ba32f4ba13bbfd1cfcaf8562b1677555c9ae329622
-  - name: Inkbridge-0.2.2-linux-x86_64.AppImage
+    sha256: 5e585a1df749b77bd97a32dd20eb2a4b192c9e89d95ca04094f6f431470cd66c
+  - name: Inkbridge-0.2.3-linux-x86_64.AppImage
     label: Other Linux distributions
     button: Linux AppImage
     size: 131.6 MB
-    sha256: 196b4c3cfbd5ff3487945664d9dbbcca37d0d9fa3568e32c6a7c6e47bcae14a2
+    sha256: 72c533e5bac8e0810118f84ef2ad11b17a86960b398e8159b943b33c032e5918

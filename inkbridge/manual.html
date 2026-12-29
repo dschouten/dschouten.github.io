@@ -99,6 +99,7 @@ toc:
     <li>Zoom with <strong>−</strong> and <strong>+</strong>.</li>
     <li>Close the document with <strong>×</strong> next to its title.</li>
   </ul>
+  <p>To keep a copy on your computer, right-click a document in the sidebar and choose <strong>Save as PDF…</strong>, or drag it from the sidebar to a Finder window, a file manager on Linux, or any app that takes a PDF. The PDF shows the document as it was on the tablet at the last sync, with its handwriting, highlights and typed text. Anything you added in Inkbridge but haven't sent yet isn't in it.</p>
   <figure>
     <div class="window"><img src="{{ '/assets/img/inkbridge/pdf.webp' | relative_url }}" alt="A PDF with highlighted lines and a handwritten note in the margin" width="1000" height="660" loading="lazy"></div>
     <figcaption>A PDF with highlights and a handwritten note made on the tablet.</figcaption>
@@ -262,7 +263,7 @@ toc:
   <h2 id="privacy">Privacy <a class="anchor" href="#privacy">#</a></h2>
   <ul class="checks">
     <li><strong>No account, no server.</strong> Inkbridge talks only to your tablet, on your network or over the cable.</li>
-    <li><strong>Encrypted on your computer.</strong> Titles, folders and pages are all encrypted with your password. Documents are opened from memory, never written out as temporary files.</li>
+    <li><strong>Encrypted on your computer.</strong> Titles, folders and pages are all encrypted with your password. Documents are opened from memory. The only unencrypted copies are the PDFs you save or drag out yourself: a dragged document passes through the system's temporary folder, and Inkbridge removes it there when it locks or quits.</li>
     <li><strong>The tablet only gets a key.</strong> Pairing adds Inkbridge's SSH key to the tablet and nothing else.</li>
     <li><strong>AI only when you ask.</strong> Handwriting to text sends pictures of the parts you select to the service you chose, and nothing else. No service is set up until you do it.</li>
     <li><strong>Agents only from your computer.</strong> AI apps connect through a local connection that needs a secret key, never over the network. What they read goes to the AI service behind that app, under that app's own terms. Hide folders you don't want them to see.</li>

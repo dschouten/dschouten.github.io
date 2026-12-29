@@ -143,7 +143,7 @@ toc:
     <li>Your password is turned into a key with <strong>Argon2id</strong>, a method designed to make guessing passwords slow and expensive. That key unlocks a random <em>master key</em>. The recovery key unlocks the same master key, which is why it can reset a forgotten password, and why changing the password doesn't mean re-encrypting everything.</li>
     <li>Every item is a separate file with a random name, encrypted and protected against tampering with <strong>XChaCha20-Poly1305</strong>, a modern cipher. The list of what's what (titles, folders, which file belongs to which page) is itself encrypted. Someone with your disk sees only random names and sizes.</li>
     <li>The tablet's SSH key and any AI service keys are kept in the vault too.</li>
-    <li>While unlocked, decrypted data stays in memory. PDFs go to the viewer from memory, never through temporary files.</li>
+    <li>While unlocked, decrypted data stays in memory. PDFs go to the viewer from memory, never through temporary files. Plaintext leaves the vault only when you save or drag a document out; a drag goes through a file in the system's temporary folder, removed when the app locks, quits or starts.</li>
   </ul>
 </section>
 
